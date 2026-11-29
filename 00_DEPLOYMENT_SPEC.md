@@ -23,14 +23,19 @@ Copy them into `model_source/` in this project and record SHA-256 hashes in `PRO
 
 ## 3. Environment (fill in before D1)
 
-- Laptop: Kali Linux, Intel Core i5 (11th gen), 16 GB RAM. Role: control machine, load generator, presentation. Connected by Ethernet: `<yes/no>`
-- Server: Proxmox VE `<version>` on AMD Ryzen 7 5700X (8 cores / 16 threads), 32 GB RAM, RTX 3050 (not used for this project)
-- Existing VMs: 13 x (2 GB RAM, 25 GB disk). Do **not** touch VMs other than the ones listed below. `<note which are assigned to students>`
-- Subnet and IPs of the new VMs: `<fill in>`
-- SSH user and key for the new VMs: `<fill in>` (never commit keys)
-- Domain on Cloudflare for a named tunnel: `<domain or "none, use quick tunnel">`
-- Chosen input resolution from training: `<from PROGRESS.md of the training project>`
-- Latency SLO used for "max sustainable RPS": `<e.g. p95 < 200 ms, to be confirmed after D4 baseline>`
+- Laptop: Windows 11 / WSL2 (Intel Core i5 / control machine), IP `10.13.130.140`. Role: control machine, load generator, presentation. Connected by Ethernet: yes
+- Server: Proxmox VE (`10.13.130.18:8006`) on AMD Ryzen 7 5700X (8 cores / 16 threads), 32 GB RAM, RTX 3050 (not used for this project)
+- Existing VMs: VMs 106 to 113 (student VMs). Do **not** touch VMs other than the ones listed below.
+- Subnet and IPs of the new VMs: `10.13.130.0/24`:
+  - VM 101 (`k3s-worker-1`): `10.13.130.179` (3 vCPU, 4 GB RAM, CPU type host, ballooning off, swap off)
+  - VM 102 (`k3s-worker-2`): `10.13.130.178` (3 vCPU, 4 GB RAM, CPU type host, ballooning off, swap off)
+  - VM 103 (`k3s-worker-3`): `10.13.130.177` (3 vCPU, 4 GB RAM, CPU type host, ballooning off, swap off)
+  - VM 104 (`k3s-server`): `10.13.130.137` (2 vCPU, 3 GB RAM, CPU type host, ballooning off, swap off)
+  - VM 105 (`ops`): `10.13.130.175` (2 vCPU, 2 GB RAM, CPU type host, ballooning off, swap off)
+- SSH user and key for the new VMs: user `student`, public key `~/.ssh/id_ed25519.pub` configured on all 5 VMs (never commit keys)
+- Domain on Cloudflare for a named tunnel: `none, use quick tunnel` (free tier trycloudflare.com quick tunnel)
+- Chosen input resolution from training: `160 x 160` (from `artifacts/training_config.json`)
+- Latency SLO used for "max sustainable RPS": `p95 < 200 ms` (to be confirmed after D4 baseline)
 
 ## 4. Target architecture
 
