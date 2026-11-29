@@ -1,0 +1,18 @@
+{
+  "num_images_tested": 240,
+  "classes_tested": [
+    "buildings",
+    "forest",
+    "glacier",
+    "mountain",
+    "sea",
+    "street"
+  ],
+  "top1_agreement_default_pct": 100.0,
+  "top1_agreement_tensor_pct": 100.0,
+  "max_abs_diff_default": 2.384185791015625e-06,
+  "mean_abs_diff_default": 1.5809740355384368e-07,
+  "max_abs_diff_tensor": 2.384185791015625e-06,
+  "mean_abs_diff_tensor": 1.5809740355384368e-07,
+  "status": "PASSED"
+}

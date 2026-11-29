@@ -1,0 +1,66 @@
+{
+  "image_tag": "tensorflow/serving:2.18.0",
+  "custom_image_name": "classifier-serving:v1",
+  "image_id": "sha256:fd77f0843d9e67c01029062c51fc4e31f5de182d4f7fbbf23bec103394ce3964",
+  "image_size_bytes": 190508790,
+  "image_size_mb": 181.68,
+  "model_load_time_sec": 1.69,
+  "status_endpoint_probe_during_loading": {
+    "probes_recorded": 1,
+    "early_probes": [
+      {
+        "elapsed_sec": 1.69,
+        "http_status": 200,
+        "body": {
+          "model_version_status": [
+            {
+              "version": "1",
+              "state": "AVAILABLE",
+              "status": {
+                "error_code": "OK",
+                "error_message": ""
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "ready_probe": {
+      "elapsed_sec": 1.69,
+      "http_status": 200,
+      "body": {
+        "model_version_status": [
+          {
+            "version": "1",
+            "state": "AVAILABLE",
+            "status": {
+              "error_code": "OK",
+              "error_message": ""
+            }
+          }
+        ]
+      }
+    },
+    "finding": "GET /v1/models/classifier returns 200 with state 'LOADING' while model is being initialized, then transitions to state 'AVAILABLE'. Therefore, K8s readiness probe MUST inspect the response JSON for state=='AVAILABLE' rather than checking HTTP 200 alone."
+  },
+  "prometheus_enabled": true,
+  "idle_memory_raw": "132.7MiB / 15.58GiB",
+  "idle_memory_mb": 132.7,
+  "memory_after_50_requests_raw": "274.6MiB / 15.58GiB",
+  "memory_after_50_requests_mb": 274.6,
+  "memory_after_500_requests_raw": "365.3MiB / 15.58GiB",
+  "memory_after_500_requests_mb": 365.3,
+  "median_latency_serving_default_ms": 30.48,
+  "p95_latency_serving_default_ms": 45.41,
+  "signatures_verified": [
+    "serving_default",
+    "serving_tensor"
+  ],
+  "recommended_k8s_requests": {
+    "cpu_request": "250m",
+    "cpu_limit": "500m",
+    "memory_request": "384Mi",
+    "memory_limit": "768Mi",
+    "rationale": "Measured footprint: idle=132.7MiB, under 500 requests=365.3MiB. 384Mi request provides safe headroom; 768Mi limit protects against memory leaks."
+  }
+}

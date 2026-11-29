@@ -1,10 +1,12 @@
 .env
+.venv/
 *.pem
 *.key
 kubeconfig*
 scratch/
 models/
 __pycache__/
+*.pyc
 results/raw/host_cpu/*.tmp
 files.zip
 _.gitignore
