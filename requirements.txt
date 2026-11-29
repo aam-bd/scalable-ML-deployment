@@ -1,0 +1,14 @@
+# Laptop-side tooling (load testing, telemetry, analysis, export).
+# Pin exact versions after the first successful run: pip freeze > requirements.lock.txt
+# The TensorFlow version must match the one used for training/export.
+tensorflow>=2.16,<3.0
+# Optional, only for the gRPC bonus (must match the TensorFlow version):
+# tensorflow-serving-api
+locust>=2.20
+requests>=2.31
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.7
+pillow>=10.0
+pyyaml>=6.0
+# The demo gateway has its own demo/gateway/requirements.txt (fastapi, uvicorn, python-multipart, pillow, requests).

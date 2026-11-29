@@ -1,0 +1,10 @@
+.env
+*.pem
+*.key
+kubeconfig*
+scratch/
+models/
+__pycache__/
+results/raw/host_cpu/*.tmp
+files.zip
+_.gitignore
