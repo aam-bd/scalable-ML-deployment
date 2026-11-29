@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: classifier-deployment
+  labels:
+    app: classifier-serving
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: classifier-serving
+  template:
+    metadata:
+      labels:
+        app: classifier-serving
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: tf-serving
+        image: classifier-serving:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http-rest
+          containerPort: 8501
+        - name: grpc
+          containerPort: 8500
+        resources:
+          requests:
+            cpu: 250m
+            memory: 384Mi
+          limits:
+            cpu: 500m
+            memory: 768Mi
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - 'curl -s http://localhost:8501/v1/models/classifier | grep -q "\"state\": \"AVAILABLE\""'
+          initialDelaySeconds: 2
+          periodSeconds: 2
+          timeoutSeconds: 2
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /v1/models/classifier
+            port: 8501
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sleep", "5"]

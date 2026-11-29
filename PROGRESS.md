@@ -32,8 +32,8 @@
 | Phase | Status | Gate passed | Date |
 |---|---|---|---|
 | D1 Serving model and local Docker | complete | yes | 2026-11-29 |
-| D2 Manifests, tooling, kind prototype | not started | | |
-| D3 Proxmox VMs, K3s, registry | not started | | |
+| D2 Manifests, tooling, kind prototype | complete | yes | 2026-11-29 |
+| D3 Proxmox VMs, K3s, registry | in progress | | |
 | D4 Static scaling benchmarks | not started | | |
 | D5 HPA elasticity | not started | | |
 | D6 Rollout and rollback | not started | | |
@@ -84,9 +84,31 @@
 
 ### D2
 - Done:
+  - Authored Kubernetes manifests with Kustomize overlays: `k8s/base/` (deployment, service, kustomization), `k8s/overlays/tier1-constrained/` (1 replica, 250m/500m CPU, 384Mi/768Mi mem), `k8s/overlays/tier2-static/` (1, 2, 4 replicas, 500m/1000m CPU), and `k8s/overlays/tier3-hpa/` (HPA v2, CPU 50%, min 1, max 5, stabilizationWindow 60s).
+  - Integrated robust readiness probe checking model availability (`curl -s http://localhost:8501/v1/models/classifier | grep -q "\"state\": \"AVAILABLE\""`) and liveness probe on `/v1/models/classifier`.
+  - Updated `serving/Dockerfile` to install `curl` into the container for container-native probe execution.
+  - Implemented load test tooling suite:
+    - Pre-cached 60 payload images (10 per class) in `loadtest/payloads/` into memory for both base64 JPEG and raw float array formats in `loadtest/locustfile.py`.
+    - Created dynamic load shape generators in `loadtest/shapes.py`: `HpaRampShape` (spec-compliant 3-stage curve) and `HpaSmokeShape` (110s prototype curve).
+    - Developed cluster telemetry poller `loadtest/telemetry.py` recording UTC epoch timestamps, replica counts, HPA targets, and per-pod CPU/memory at 5s intervals.
+    - Built unified benchmark harness `loadtest/run_benchmark.py` with pre/post Prometheus counter scraping, client CPU monitoring, fairness validation, and `metadata.json` generation.
+  - Deployed and tested on local Kind prototype cluster (`ml-prototype`):
+    - Verified Tier 1 rollout: pod reached `1/1 Ready`, handled predictions on NodePort 30501, and exposed Prometheus metrics at `/monitoring/prometheus`.
+    - Resolved pipe buffer deadlock by streaming Locust logs directly to `locust.log`.
+    - Executed dry-run benchmark test: 68 requests, 8.58 RPS, 0.00% failures, client CPU 20.1% avg.
+    - Executed HPA elasticity smoke test: 2,352 requests, 21.23 RPS, 0.00% failures; HPA scaled out from 1 to 4 pods during load spike, balanced requests across pods, and scaled back down to 1 pod after the 60s stabilization window.
 - Commands run:
+  - `docker build -t classifier-serving:v1 -f serving/Dockerfile .`
+  - `kind load docker-image classifier-serving:v1 --name ml-prototype`
+  - `kubectl apply -k k8s/overlays/tier1-constrained`
+  - `python loadtest/run_benchmark.py --host http://localhost:30501 --users 4 --spawn-rate 2 --run-time 10s --overlay tier1-constrained --output-dir scratch/d2_dryrun`
+  - `kubectl apply -k k8s/overlays/tier3-hpa`
+  - `python loadtest/run_benchmark.py --host http://localhost:30501 --shape HpaSmokeShape --overlay tier3-hpa --output-dir scratch/d2_hpa_smoke`
 - Problems:
-- Next:
+  1. Base `tensorflow/serving:2.18.0` does not bundle `curl`. Added `curl` installation to `serving/Dockerfile`.
+  2. Locust headless output saturated the Windows pipe buffer (`stdout=subprocess.PIPE`) causing deadlock in `run_benchmark.py`. Resolved by routing Locust logs directly to a dedicated log file (`locust.log`).
+  3. Locust 2.47+ uses `-s` for `--stop-timeout`. Resolved by implementing dynamic shape discovery via `LOCUST_LOAD_SHAPE` in `locustfile.py`.
+- Next: Phase D3 (Proxmox VMs, K3s installation, and private Docker registry).
 
 ### D3
 - Done:

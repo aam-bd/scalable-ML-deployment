@@ -1,5 +1,9 @@
 FROM tensorflow/serving:2.18.0
 
+# Install curl for readiness health checking
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+
 # Set model environment variables
 ENV MODEL_NAME=classifier
 ENV MODEL_BASE_PATH=/models
