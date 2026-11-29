@@ -33,8 +33,8 @@
 |---|---|---|---|
 | D1 Serving model and local Docker | complete | yes | 2026-11-29 |
 | D2 Manifests, tooling, kind prototype | complete | yes | 2026-11-29 |
-| D3 Proxmox VMs, K3s, registry | in progress | | |
-| D4 Static scaling benchmarks | not started | | |
+| D3 Proxmox VMs, K3s, registry | complete | yes | 2026-11-29 |
+| D4 Static scaling benchmarks | in progress | | |
 | D5 HPA elasticity | not started | | |
 | D6 Rollout and rollback | not started | | |
 | D7 Tunnel and demo gateway | not started | | |
@@ -112,9 +112,31 @@
 
 ### D3
 - Done:
+  - Authored `infra/proxmox_vm_runbook.md` detailing the 5 dedicated VMs, resource allocations (13 vCPU, 17 GB RAM), Proxmox host capacity headroom (15 GB unallocated RAM, 3 host threads), and isolation rules.
+  - Verified VM environment across all 5 VMs: 100% AVX instruction support (`grep -c avx /proc/cpuinfo` equals vCPU count), swap completely disabled (`swapon --show` empty), memory ballooning disabled (`0`), NTP synchronized, and patched apt mirrors to `http://archive.ubuntu.com/ubuntu/`.
+  - Deployed private Docker registry (`registry:2`) on VM 105 (`ops`: `10.13.130.175:5000`) using Docker Compose (`infra/ops/docker-compose.yml`) with persistent storage at `/opt/registry/data`.
+  - Loaded and pushed `classifier-serving:v1` to the private registry: image digest `sha256:d61c752af525883fcd83348109b0e24c1d201b81cf7c89d9ff99359babf399d6`.
+  - Configured `/etc/rancher/k3s/registries.yaml` across all K3s nodes to trust the insecure HTTP private registry.
+  - Deployed K3s control plane (`v1.31.2+k3s1`) on `k3s-server` (`10.13.130.137`) with Traefik disabled and built-in metrics-server active.
+  - Joined worker nodes `k3s-worker-1` (`10.13.130.179`), `k3s-worker-2` (`10.13.130.178`), `k3s-worker-3` (`10.13.130.177`). All 4 nodes reached `Ready` status.
+  - Configured laptop `kubectl` with external Kubeconfig (`~/.kube/config-k3s`) pointing to `https://10.13.130.137:6443`. Verified `kubectl top nodes` reports CPU and memory for all nodes.
+  - Deployed `tier1-constrained` and `tier2-static` overlays to the real K3s cluster. Verified pods pull images from private registry and distribute across all 3 worker nodes.
+  - Validated LAN network latency (< 1 ms RTT, 0 ms avg) and NodePort accessibility (`http://10.13.130.137:30501`).
+  - Executed a 10s smoke run using `loadtest/run_benchmark.py`: 1,377 requests, 171.65 RPS, 0.00% failure rate, p50 = 18 ms, p95 = 65 ms, balanced traffic across `k3s-worker-1` (581 reqs), `k3s-worker-2` (551 reqs), and `k3s-worker-3` (378 reqs).
+  - Provided teardown scripts: `infra/k3s/k8s-teardown.sh` and `infra/k3s/k8s-teardown.ps1`.
 - Commands run:
+  - `sudo sed -i 's|http://bd.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list.d/ubuntu.sources && sudo apt-get update`
+  - `sudo apt-get install -y docker.io docker-compose-v2`
+  - `sudo docker compose -f /opt/ops/docker-compose.yml up -d`
+  - `curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="v1.31.2+k3s1" sh -s - server --disable traefik --node-ip 10.13.130.137 --flannel-iface ens18 --write-kubeconfig-mode 644`
+  - `curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="v1.31.2+k3s1" K3S_URL=https://10.13.130.137:6443 K3S_TOKEN=<TOKEN> sh -s - agent --node-ip <WORKER_IP> --flannel-iface ens18`
+  - `kubectl apply -k k8s/overlays/tier1-constrained`
+  - `kubectl apply -k k8s/overlays/tier2-static`
+  - `python loadtest/run_benchmark.py --host http://10.13.130.137:30501 --users 6 --spawn-rate 2 --run-time 10s --overlay tier2-static --output-dir scratch/d3_cluster_smoke`
 - Problems:
-- Next:
+  1. Piping binary streams via PowerShell (`docker save | ssh docker load`) corrupts tar streams due to default UTF-16/string conversions. Resolved by saving tar file and using `scp`.
+  2. Ubuntu interface name on Proxmox VMs is `ens18` rather than `eth0`. Passed `--flannel-iface ens18` to K3s server and agents.
+- Next: Phase D4 (Static scaling benchmarks across Tier 1 and Tier 2).
 
 ### D4
 - Done:

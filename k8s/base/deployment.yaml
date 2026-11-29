@@ -17,7 +17,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
       - name: tf-serving
-        image: classifier-serving:v1
+        image: 10.13.130.175:5000/classifier-serving:v1
         imagePullPolicy: IfNotPresent
         ports:
         - name: http-rest
