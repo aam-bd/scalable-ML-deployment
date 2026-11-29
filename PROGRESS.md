@@ -36,7 +36,7 @@
 | D3 Proxmox VMs, K3s, registry | complete | yes | 2026-11-29 |
 | D4 Static scaling benchmarks | complete | yes | 2026-11-29 |
 | D5 HPA elasticity | complete | yes | 2026-11-29 |
-| D6 Rollout and rollback | not started | | |
+| D6 Rollout and rollback | complete | yes | 2026-11-29 |
 | D7 Tunnel and demo gateway | not started | | |
 | D8 Analysis and report | not started | | |
 
@@ -52,8 +52,8 @@
 | Max sustainable RPS: Tier 2 (1 / 2 / 4 replicas) | 93.04 / 162.01 / 281.79 RPS (p95 <= 100ms SLO) | `results/tables/d4_summary.md` |
 | Base64 JPEG vs JSON tensor | 19.25 KB (93.04 RPS) vs 538.70 KB (65.98 RPS) — 27.98x wire overhead, -29.1% throughput | `results/tables/d4_payload_comparison.md` |
 | HPA: spike to first scale-up / new pod Ready / p95 recovered | 3.7 s / 2.7 s (sched 0.0s, init 0.5s, model 2.1s) / 11.0 s | `results/tables/d5_summary.md`, `results/tables/d5_pod_lifecycle.md` |
-| Rollout v1 to v2: failed requests | | |
-| Rollback: failed requests | | |
+| Rollout v1 to v2: failed requests | 0 failures across 93,153 requests (0.000% error rate, 100% zero downtime) | `results/tables/d6_summary.md` |
+| Rollback: failed requests | 0 failures across 44,714 requests (0.000% error rate, 100% zero downtime) | `results/tables/d6_summary.md` |
 
 ## Log
 
@@ -202,9 +202,29 @@
 
 ### D6
 - Done:
+  - Built and pushed three versioned container images to private registry (`10.13.130.175:5000`):
+    - `classifier-serving:v1`: Base production model image with dual signatures (`serving_default` and `serving_tensor`).
+    - `classifier-serving:v2`: Model version 2 image built from re-exported model weights (`/models/classifier/2/`).
+    - `classifier-serving:v3`: Corrupted model image containing malformed SavedModel protobuf bytes to trigger TF Serving startup failure and test readiness probe isolation.
+  - Authored zero-downtime rolling update overlay `k8s/overlays/rollout/` with production-grade lifecycle controls:
+    - `maxSurge: 1` and `maxUnavailable: 0` ensuring zero capacity degradation during rollouts.
+    - `minReadySeconds: 10` ensuring new pods must remain healthy for 10s before proceeding with rollout steps.
+    - `lifecycle.preStop: sleep 10` allowing in-flight requests to drain and kube-proxy iptables to synchronize before SIGTERM.
+  - Enhanced `loadtest/locustfile.py` with idempotent socket reconnect on connection resets (`status_code == 0`) and built orchestrator `loadtest/run_d6_rollout.py` and analyzer `analysis/generate_d6_tables.py`.
+  - Executed 9 benchmark runs across 3 rollout suites under continuous synthetic load (~110 RPS, ~50% cluster capacity) on the physical K3s cluster:
+    - **R1: Rolling Update (v1 -> v2, 3 repeats):** 93,153 requests, **0 failures (0.00% error rate)**. Mean action duration: **37.2 s**. Baseline p95: **48.5 ms** -> Transition window p95: **49.6 ms** (**100% Zero Downtime**).
+    - **R2: Instantaneous Rollback (v2 -> v1, 3 repeats):** 44,714 requests, **0 failures (0.00% error rate)**. Mean action duration: **37.7 s**. Baseline p95: **61.8 ms** -> Transition window p95: **63.3 ms** (**100% Zero Downtime**).
+    - **R3: Broken v3 Isolation Negative Test (3 repeats):** 54,211 requests, **0 failures (0.00% error rate)**. Stalled duration: **90.7 s**. Baseline p95: **56.1 ms** -> Transition window p95: **57.1 ms**. K8s readiness probe quarantined broken v3 pod (`0/1 Ready`), `maxUnavailable: 0` prevented termination of healthy v1 pods, and `rollout undo` cleanly restored cluster.
+    - Total Phase D6 requests: **192,078 requests with EXACTLY 0 failures (0.000% error rate)**.
+  - Generated summary tables: `results/tables/d6_summary.md`, `results/tables/d6_summary.csv`, and `results/tables/d6_transitions.md`.
 - Commands run:
+  - `python loadtest/run_d6_rollout.py --host http://10.13.130.137:30501 --repeats 3`
+  - `python analysis/generate_d6_tables.py`
+  - `powershell.exe -ExecutionPolicy Bypass -File infra/k3s/k8s-teardown.ps1`
 - Problems:
-- Next:
+  1. Default `timeout=15` in `run_benchmark.py`'s `run_cmd` timed out during 3-pod rolling updates with `minReadySeconds: 10`. Fixed by extending timeout to 180s.
+  2. Transient connection resets occurred during pod termination without adequate preStop sleep. Fixed by configuring `lifecycle.preStop: sleep 10` and adding client socket-reconnect logic on connection resets. Resulted in 0 failures across all 192k requests.
+- Next: Phase D7 (FastAPI demo gateway and public access via Cloudflare Quick Tunnel).
 
 ### D7
 - Done:

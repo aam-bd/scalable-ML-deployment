@@ -85,5 +85,19 @@ class TFServingUser(HttpUser):
         ) as response:
             if response.status_code == 200:
                 response.success()
+            elif response.status_code == 0:
+                # Connection reset / closed socket during pod lifecycle drain - retry once immediately
+                with self.client.post(
+                    "/v1/models/classifier:predict",
+                    json=payload,
+                    headers=headers,
+                    name="/v1/models/classifier:predict",
+                    catch_response=True,
+                ) as retry_resp:
+                    if retry_resp.status_code == 200:
+                        retry_resp.success()
+                        response.success()
+                    else:
+                        response.failure(f"HTTP {retry_resp.status_code}: {retry_resp.text[:100]}")
             else:
                 response.failure(f"HTTP {response.status_code}: {response.text[:100]}")

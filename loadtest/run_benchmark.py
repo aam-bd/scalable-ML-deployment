@@ -22,7 +22,7 @@ import psutil
 import requests
 
 
-def run_cmd(cmd_list, timeout=15):
+def run_cmd(cmd_list, timeout=180):
     env = os.environ.copy()
     kubeconfig_path = os.path.expanduser("~/.kube/config-k3s")
     if os.path.exists(kubeconfig_path) and "KUBECONFIG" not in env:

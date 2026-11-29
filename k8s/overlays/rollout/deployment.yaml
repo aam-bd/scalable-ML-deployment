@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: classifier-deployment
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  minReadySeconds: 10
+  template:
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: tf-serving
+        image: 10.13.130.175:5000/classifier-serving:v1
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sh", "-c", "sleep 10"]
+        resources:
+          requests:
+            cpu: 500m
+            memory: 384Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - 'curl -s http://localhost:8501/v1/models/classifier | grep -q "\"state\": \"AVAILABLE\""'
+          initialDelaySeconds: 2
+          periodSeconds: 2
+          timeoutSeconds: 2
+          failureThreshold: 3

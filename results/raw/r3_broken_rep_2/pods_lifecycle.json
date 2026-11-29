@@ -1,0 +1,134 @@
+{
+  "classifier-deployment-687f7ffdb5-ntbkj": {
+    "pod_name": "classifier-deployment-687f7ffdb5-ntbkj",
+    "node_name": "k3s-worker-3",
+    "creationTimestamp": "2026-11-29T14:26:03Z",
+    "first_seen_epoch": 1795962622.1187952,
+    "conditions": {
+      "PodReadyToStartContainers": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:04Z"
+      },
+      "Initialized": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:03Z"
+      },
+      "Ready": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:05Z"
+      },
+      "ContainersReady": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:05Z"
+      },
+      "PodScheduled": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:03Z"
+      }
+    },
+    "container": {
+      "ready": true,
+      "restartCount": 0,
+      "startedAt": "2026-11-29T14:26:03Z"
+    }
+  },
+  "classifier-deployment-687f7ffdb5-qmq7s": {
+    "pod_name": "classifier-deployment-687f7ffdb5-qmq7s",
+    "node_name": "k3s-worker-1",
+    "creationTimestamp": "2026-11-29T14:25:51Z",
+    "first_seen_epoch": 1795962622.1187952,
+    "conditions": {
+      "PodReadyToStartContainers": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:25:52Z"
+      },
+      "Initialized": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:25:51Z"
+      },
+      "Ready": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:25:53Z"
+      },
+      "ContainersReady": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:25:53Z"
+      },
+      "PodScheduled": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:25:51Z"
+      }
+    },
+    "container": {
+      "ready": true,
+      "restartCount": 0,
+      "startedAt": "2026-11-29T14:25:51Z"
+    }
+  },
+  "classifier-deployment-687f7ffdb5-s4fgj": {
+    "pod_name": "classifier-deployment-687f7ffdb5-s4fgj",
+    "node_name": "k3s-worker-2",
+    "creationTimestamp": "2026-11-29T14:26:15Z",
+    "first_seen_epoch": 1795962622.1187952,
+    "conditions": {
+      "PodReadyToStartContainers": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:16Z"
+      },
+      "Initialized": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:15Z"
+      },
+      "Ready": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:17Z"
+      },
+      "ContainersReady": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:17Z"
+      },
+      "PodScheduled": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:26:15Z"
+      }
+    },
+    "container": {
+      "ready": true,
+      "restartCount": 0,
+      "startedAt": "2026-11-29T14:26:15Z"
+    }
+  },
+  "classifier-deployment-658b955d99-rwbmg": {
+    "pod_name": "classifier-deployment-658b955d99-rwbmg",
+    "node_name": "k3s-worker-2",
+    "creationTimestamp": "2026-11-29T14:31:22Z",
+    "first_seen_epoch": 1795962684.1757505,
+    "conditions": {
+      "PodReadyToStartContainers": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:31:23Z"
+      },
+      "Initialized": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:31:22Z"
+      },
+      "Ready": {
+        "status": "False",
+        "lastTransitionTime": "2026-11-29T14:31:22Z"
+      },
+      "ContainersReady": {
+        "status": "False",
+        "lastTransitionTime": "2026-11-29T14:31:22Z"
+      },
+      "PodScheduled": {
+        "status": "True",
+        "lastTransitionTime": "2026-11-29T14:31:22Z"
+      }
+    },
+    "container": {
+      "ready": false,
+      "restartCount": 1,
+      "startedAt": "2026-11-29T14:32:22Z"
+    }
+  }
+}

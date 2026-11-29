@@ -1,0 +1,49 @@
+{
+  "run_id": "r3_broken_rep_1",
+  "action_type": "negative_broken_v3",
+  "git_commit": "d43423fa50b4e90532c8d50002f5688a74f444fa",
+  "overlay": "rollout",
+  "start_time_iso": "2026-11-29T14:26:37Z",
+  "end_time_iso": "2026-11-29T14:29:38Z",
+  "duration_sec": 180.79,
+  "timestamps": {
+    "start_epoch": 1795962397.8270817,
+    "start_iso": "2026-11-29T14:26:37Z",
+    "broken_update_start_epoch": 1795962457.867851,
+    "broken_update_start_iso": "2026-11-29T14:27:37Z",
+    "undo_start_epoch": 1795962548.4407465,
+    "undo_start_iso": "2026-11-29T14:29:08Z",
+    "undo_end_epoch": 1795962548.5976717,
+    "undo_end_iso": "2026-11-29T14:29:08Z",
+    "end_epoch": 1795962578.6136513,
+    "end_iso": "2026-11-29T14:29:38Z",
+    "total_duration_sec": 180.79
+  },
+  "locust_config": {
+    "users": 2,
+    "spawn_rate": 2
+  },
+  "results_summary": {
+    "total_requests": 23186,
+    "total_failures": 0,
+    "failure_rate_pct": 0.0,
+    "requests_per_sec": 129.83,
+    "p50_latency_ms": 10.0,
+    "p95_latency_ms": 43.0,
+    "p99_latency_ms": 45.0
+  },
+  "per_pod_requests_served": {
+    "classifier-deployment-658b955d99-bz8xd": 0,
+    "classifier-deployment-687f7ffdb5-ntbkj": 11729,
+    "classifier-deployment-687f7ffdb5-qmq7s": 11748,
+    "classifier-deployment-687f7ffdb5-s4fgj": 109
+  },
+  "client_cpu": {
+    "peak_pct": 34.5,
+    "avg_pct": 11.0
+  },
+  "validity": {
+    "is_valid": true,
+    "flags": []
+  }
+}

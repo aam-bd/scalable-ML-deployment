@@ -1,0 +1,47 @@
+{
+  "run_id": "r2_rollback_rep_2",
+  "action_type": "rollback_v2_to_v1",
+  "git_commit": "d43423fa50b4e90532c8d50002f5688a74f444fa",
+  "overlay": "rollout",
+  "start_time_iso": "2026-11-29T14:18:42Z",
+  "end_time_iso": "2026-11-29T14:21:19Z",
+  "duration_sec": 157.26,
+  "timestamps": {
+    "start_epoch": 1795961922.4460325,
+    "start_iso": "2026-11-29T14:18:42Z",
+    "action_start_epoch": 1795961982.4789975,
+    "action_start_iso": "2026-11-29T14:19:42Z",
+    "action_end_epoch": 1795962019.6743953,
+    "action_end_iso": "2026-11-29T14:20:19Z",
+    "rollback_duration_sec": 37.2,
+    "end_epoch": 1795962079.7032688,
+    "end_iso": "2026-11-29T14:21:19Z",
+    "total_duration_sec": 157.26
+  },
+  "locust_config": {
+    "users": 2,
+    "spawn_rate": 2
+  },
+  "results_summary": {
+    "total_requests": 15905,
+    "total_failures": 0,
+    "failure_rate_pct": 0.0,
+    "requests_per_sec": 102.24,
+    "p50_latency_ms": 11.0,
+    "p95_latency_ms": 60.0,
+    "p99_latency_ms": 65.0
+  },
+  "per_pod_requests_served": {
+    "classifier-deployment-5bcd6cc4dd-cdzgz": 58,
+    "classifier-deployment-5bcd6cc4dd-gtzcg": 3708,
+    "classifier-deployment-5bcd6cc4dd-qvpnq": 3707
+  },
+  "client_cpu": {
+    "peak_pct": 37.6,
+    "avg_pct": 11.0
+  },
+  "validity": {
+    "is_valid": true,
+    "flags": []
+  }
+}
