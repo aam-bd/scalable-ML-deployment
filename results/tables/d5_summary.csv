@@ -1,0 +1,4 @@
+run_id,spike_to_hpa_decision_sec,p95_recovery_sec,max_desired_replicas,max_ready_replicas,oscillation,total_failures,drop_to_first_scale_down_sec,drop_to_min_replicas_sec,replica_seconds
+d5_hpa_rep_1,3.683000087738037,11.0,5,5,No,0,,,4169.7
+d5_hpa_rep_2,4.29200005531311,11.0,5,5,No,0,91.0789999961853,,3857.7
+d5_hpa_rep_3,3.2330000400543213,11.0,5,5,No,0,,,4157.7

@@ -23,8 +23,12 @@ import requests
 
 
 def run_cmd(cmd_list, timeout=15):
+    env = os.environ.copy()
+    kubeconfig_path = os.path.expanduser("~/.kube/config-k3s")
+    if os.path.exists(kubeconfig_path) and "KUBECONFIG" not in env:
+        env["KUBECONFIG"] = kubeconfig_path
     try:
-        res = subprocess.run(cmd_list, capture_output=True, text=True, timeout=timeout)
+        res = subprocess.run(cmd_list, capture_output=True, text=True, timeout=timeout, env=env)
         return res.stdout.strip(), res.stderr.strip(), res.returncode
     except Exception as e:
         return "", str(e), -1
@@ -209,12 +213,12 @@ def run_benchmark(
     peak_client_cpu = max(client_cpu_samples) if client_cpu_samples else 0.0
     avg_client_cpu = (sum(client_cpu_samples) / len(client_cpu_samples)) if client_cpu_samples else 0.0
 
-    # Fair share validation check
+    # Fair share validation check (applicable to static multi-replica runs)
     fair_share_valid = True
     pod_share_ratios = {}
     total_served = sum(delta_counts.values())
     num_active_pods = len(delta_counts)
-    if total_served > 0 and num_active_pods > 1:
+    if total_served > 0 and num_active_pods > 1 and not shape_class:
         expected_fair_share = total_served / num_active_pods
         for pod, count in delta_counts.items():
             ratio = count / expected_fair_share

@@ -13,16 +13,17 @@ class HpaRampShape(LoadTestShape):
     """Dynamic HPA load shape for Phase D5 elasticity experiments.
 
     Stages:
-    1. Low load (warm-up / baseline): 180s
-    2. Spike ramp & hold: 360s
-    3. Drop back to low load & observe scale-in: 360s
+    1. Low load (warm-up / baseline): 180s (2 users)
+    2. Spike ramp & hold: 360s (16 users, spawn rate 14/s)
+    3. Drop back to low load & observe scale-in: 360s (2 users)
+    Total duration: 900s (15 minutes).
     """
     low_users = int(os.environ.get("SHAPE_LOW_USERS", 2))
-    spike_users = int(os.environ.get("SHAPE_SPIKE_USERS", 24))
+    spike_users = int(os.environ.get("SHAPE_SPIKE_USERS", 16))
     warmup_sec = int(os.environ.get("SHAPE_WARMUP_SEC", 180))
     spike_sec = int(os.environ.get("SHAPE_SPIKE_SEC", 360))
     cooldown_sec = int(os.environ.get("SHAPE_COOLDOWN_SEC", 360))
-    spawn_rate = int(os.environ.get("SHAPE_SPAWN_RATE", 10))
+    spawn_rate = int(os.environ.get("SHAPE_SPAWN_RATE", 14))
 
     def tick(self):
         run_time = self.get_run_time()

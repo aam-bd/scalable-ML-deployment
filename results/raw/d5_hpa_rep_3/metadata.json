@@ -1,0 +1,44 @@
+{
+  "run_id": "d5_hpa_rep_3",
+  "git_commit": "8096a8ccf27c591f6cf7387fe62f9d2d4f0297e2",
+  "overlay": "tier3-hpa",
+  "payload_format": "default",
+  "start_time_iso": "2026-11-29T13:05:06Z",
+  "end_time_iso": "2026-11-29T13:20:10Z",
+  "duration_sec": 903.41,
+  "locust_config": {
+    "users": 10,
+    "spawn_rate": 2,
+    "run_time": "30s",
+    "shape": "HpaRampShape"
+  },
+  "results_summary": {
+    "total_requests": 162774,
+    "total_failures": 0,
+    "failure_rate_pct": 0.0,
+    "requests_per_sec": 180.89,
+    "p50_latency_ms": 24.0,
+    "p95_latency_ms": 95.0,
+    "p99_latency_ms": 100.0
+  },
+  "per_pod_requests_served": {
+    "classifier-deployment-5c7b78d4c6-7dpps": 47058,
+    "classifier-deployment-5c7b78d4c6-ghf99": 51388,
+    "classifier-deployment-5c7b78d4c6-h7skg": 27017,
+    "classifier-deployment-5c7b78d4c6-ntfzc": 417,
+    "classifier-deployment-5c7b78d4c6-xsjh7": 39483
+  },
+  "pod_fair_share_ratios": {},
+  "client_cpu": {
+    "peak_pct": 22.0,
+    "avg_pct": 9.5
+  },
+  "kubectl_snapshots": {
+    "top_pods": "NAME                                     CPU(cores)   MEMORY(bytes)   \nclassifier-deployment-5c7b78d4c6-7dpps   1001m        309Mi           \nclassifier-deployment-5c7b78d4c6-ghf99   998m         222Mi           \nclassifier-deployment-5c7b78d4c6-h7skg   7m           256Mi           \nclassifier-deployment-5c7b78d4c6-ntfzc   6m           124Mi           \nclassifier-deployment-5c7b78d4c6-xsjh7   6m           258Mi",
+    "top_nodes": "NAME           CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   \nk3s-server     1037m        51%      938Mi           35%         \nk3s-worker-1   27m          0%       637Mi           18%         \nk3s-worker-2   999m         33%      688Mi           20%         \nk3s-worker-3   47m          1%       749Mi           22%"
+  },
+  "validity": {
+    "is_valid": true,
+    "flags": []
+  }
+}

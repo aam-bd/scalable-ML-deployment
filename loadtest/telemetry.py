@@ -16,11 +16,18 @@ import time
 
 
 def get_cmd_output(cmd_list):
+    env = os.environ.copy()
+    kubeconfig_path = os.path.expanduser("~/.kube/config-k3s")
+    if os.path.exists(kubeconfig_path) and "KUBECONFIG" not in env:
+        env["KUBECONFIG"] = kubeconfig_path
     try:
-        res = subprocess.run(cmd_list, capture_output=True, text=True, timeout=10)
+        res = subprocess.run(cmd_list, capture_output=True, text=True, timeout=10, env=env)
         return res.stdout.strip()
     except Exception:
         return ""
+
+
+tracked_pods_lifecycle = {}
 
 
 def poll_telemetry_snapshot():
@@ -59,7 +66,51 @@ def poll_telemetry_snapshot():
         except Exception:
             pass
 
-    # 3. Per-pod metrics from kubectl top pods
+    # 3. Track Pod lifecycles from pod JSON
+    pods_json_str = get_cmd_output(["kubectl", "get", "pods", "-l", "app=classifier-serving", "-o", "json"])
+    if pods_json_str:
+        try:
+            p_data = json.loads(pods_json_str)
+            for item in p_data.get("items", []):
+                p_name = item.get("metadata", {}).get("name")
+                c_time = item.get("metadata", {}).get("creationTimestamp")
+                node_name = item.get("spec", {}).get("nodeName")
+                
+                conds = {}
+                for c in item.get("status", {}).get("conditions", []):
+                    conds[c.get("type")] = {
+                        "status": c.get("status"),
+                        "lastTransitionTime": c.get("lastTransitionTime")
+                    }
+                
+                c_statuses = item.get("status", {}).get("containerStatuses", [])
+                c_info = {}
+                if c_statuses:
+                    cs = c_statuses[0]
+                    c_info = {
+                        "ready": cs.get("ready"),
+                        "restartCount": cs.get("restartCount"),
+                        "startedAt": cs.get("state", {}).get("running", {}).get("startedAt")
+                    }
+
+                if p_name not in tracked_pods_lifecycle:
+                    tracked_pods_lifecycle[p_name] = {
+                        "pod_name": p_name,
+                        "node_name": node_name,
+                        "creationTimestamp": c_time,
+                        "first_seen_epoch": now_epoch,
+                        "conditions": conds,
+                        "container": c_info
+                    }
+                else:
+                    tracked_pods_lifecycle[p_name]["node_name"] = node_name
+                    tracked_pods_lifecycle[p_name]["conditions"].update(conds)
+                    if c_info:
+                        tracked_pods_lifecycle[p_name]["container"].update(c_info)
+        except Exception:
+            pass
+
+    # 4. Per-pod metrics from kubectl top pods
     pod_metrics = []
     top_pods_out = get_cmd_output(["kubectl", "top", "pods", "-l", "app=classifier-serving", "--no-headers"])
     if top_pods_out:
@@ -124,12 +175,36 @@ def run_poller(output_file: str, interval: float = 5.0, duration: float = None):
                     writer.writerow(r)
                 f.flush()
 
+                # Flush pod lifecycle JSON incrementally
+                out_dir = os.path.dirname(os.path.abspath(output_file))
+                lifecycle_path = os.path.join(out_dir, "pods_lifecycle.json")
+                with open(lifecycle_path, "w", encoding="utf-8") as lf:
+                    json.dump(tracked_pods_lifecycle, lf, indent=2)
+
                 if duration and (time.time() - t_start >= duration):
                     break
 
                 time.sleep(interval)
         except KeyboardInterrupt:
             pass
+        finally:
+            # Capture final snapshots
+            out_dir = os.path.dirname(os.path.abspath(output_file))
+            lifecycle_path = os.path.join(out_dir, "pods_lifecycle.json")
+            try:
+                with open(lifecycle_path, "w", encoding="utf-8") as lf:
+                    json.dump(tracked_pods_lifecycle, lf, indent=2)
+            except Exception:
+                pass
+
+            events_json = get_cmd_output(["kubectl", "get", "events", "-o", "json"])
+            if events_json:
+                try:
+                    events_path = os.path.join(out_dir, "k8s_events.json")
+                    with open(events_path, "w", encoding="utf-8") as ef:
+                        ef.write(events_json)
+                except Exception:
+                    pass
 
 
 def main():

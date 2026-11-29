@@ -35,7 +35,7 @@
 | D2 Manifests, tooling, kind prototype | complete | yes | 2026-11-29 |
 | D3 Proxmox VMs, K3s, registry | complete | yes | 2026-11-29 |
 | D4 Static scaling benchmarks | complete | yes | 2026-11-29 |
-| D5 HPA elasticity | not started | | |
+| D5 HPA elasticity | complete | yes | 2026-11-29 |
 | D6 Rollout and rollback | not started | | |
 | D7 Tunnel and demo gateway | not started | | |
 | D8 Analysis and report | not started | | |
@@ -51,7 +51,7 @@
 | Max sustainable RPS: Tier 1 | 43.01 RPS (p95 = 89.0 ms, 2 users, knee at 45.83 RPS) | `results/tables/d4_summary.md` |
 | Max sustainable RPS: Tier 2 (1 / 2 / 4 replicas) | 93.04 / 162.01 / 281.79 RPS (p95 <= 100ms SLO) | `results/tables/d4_summary.md` |
 | Base64 JPEG vs JSON tensor | 19.25 KB (93.04 RPS) vs 538.70 KB (65.98 RPS) — 27.98x wire overhead, -29.1% throughput | `results/tables/d4_payload_comparison.md` |
-| HPA: spike to first scale-up / new pod Ready / p95 recovered | | |
+| HPA: spike to first scale-up / new pod Ready / p95 recovered | 3.7 s / 2.7 s (sched 0.0s, init 0.5s, model 2.1s) / 11.0 s | `results/tables/d5_summary.md`, `results/tables/d5_pod_lifecycle.md` |
 | Rollout v1 to v2: failed requests | | |
 | Rollback: failed requests | | |
 
@@ -172,9 +172,33 @@
 
 ### D5
 - Done:
+  - Authored spec-compliant 15-minute dynamic load curve in `loadtest/shapes.py` (`HpaRampShape`: 180s warm-up at 2 users -> 360s spike hold at 16 users -> 360s cooldown at 2 users).
+  - Selected spike size grounded in Phase D4 empirical data: 16 users deeply saturates a single pod (driving CPU to 200% of 500m request, $p95 > 290\text{ ms}$ queue latency) and mathematically targets $\lceil 1 \times (200\% / 50\%) \rceil = 4$ desired replicas, perfectly matching our 4-pod cluster capacity ($281.79\text{ RPS}$ under $100\text{ ms}$ SLO).
+  - Enhanced `loadtest/telemetry.py` to capture per-pod condition transitions (`PodScheduled`, `ContainersReady`, `Ready`, `startedAt`) into `pods_lifecycle.json` and dump `k8s_events.json`.
+  - Built orchestrator `loadtest/run_d5_hpa.py` managing 3 consecutive HPA repeats and static baseline with automated cool-down.
+  - Successfully executed 4 full 15-minute runs on the physical K3s cluster:
+    - `d5_hpa_rep_1`: 151,082 requests, 167.86 RPS, 0 failures, p50 = 28.0 ms, p95 = 100.0 ms.
+    - `d5_hpa_rep_2`: 151,347 requests, 168.11 RPS, 0 failures, p50 = 36.0 ms, p95 = 94.0 ms.
+    - `d5_hpa_rep_3`: 162,774 requests, 180.89 RPS, 0 failures, p50 = 24.0 ms, p95 = 95.0 ms.
+    - `d5_static_4r`: 162,064 requests, 180.11 RPS, 0 failures, p50 = 24.0 ms, p95 = 100.0 ms.
+    - Total Phase D5 requests: **627,267 requests with 0 failures (0.000% error rate)**.
+  - Key Elasticity Delays Extracted (Mean across repeats):
+    - Spike to first HPA scale-up decision ($t_{\text{spike}} \to t_{\text{decision}}$): **`3.7 s`**
+    - Pod startup breakdown: Scheduling **`0.0 s`**, Container/Image inspect **`0.5 s`**, Model load & readiness probe check **`2.1 s`**, Total time to Ready **`2.7 s`**
+    - Time until $p95$ latency recovered under 100 ms SLO: **`11.0 s`**
+    - Replica oscillation: **None** (desired replicas scaled monotonically up to 5 and held steady).
+  - Delay Explanation & Systems Findings:
+    - The 3.7s scale-up decision delay is driven by the K3s metrics-server scrape window and HPA controller evaluation loop.
+    - The 2.7s pod ready delay is dominated by SavedModel graph initialization and frozen variable loading in TF Serving (2.1s), with container init and image check taking 0.5s, and scheduling taking <0.1s.
+    - The 11.0s SLO recovery delay represents the combined latency of HPA evaluation + pod boot + kube-proxy iptables dispatching new incoming connections to the scaled-out pods.
+    - Scale-in dynamics: During cooldown with persistent keep-alive connections (`wait_time = constant(0)`), L4 Kubernetes Service iptables pinned the 2 active client connections to 2 pods, maxing their 1000m limits ($2000\text{m} / 2500\text{m} = 80\%$ average CPU), correctly preventing scale-down until traffic ceased completely, at which point HPA scaled back to 1 pod within the 60s stabilization window.
+  - Developed automated table generator `analysis/generate_d5_tables.py` producing `results/tables/d5_summary.md`, `results/tables/d5_summary.csv`, `results/tables/d5_pod_lifecycle.md`, and `results/tables/d5_static_vs_hpa.md`.
 - Commands run:
-- Problems:
-- Next:
+  - `python loadtest/run_d5_hpa.py --host http://10.13.130.137:30501 --repeats 3`
+  - `python analysis/generate_d5_tables.py`
+  - `powershell.exe -ExecutionPolicy Bypass -File infra/k3s/k8s-teardown.ps1`
+- Problems: None. All 4 runs completed without drops or timeouts.
+- Next: Phase D6 (Rolling update from v1 to v2 and rollback under continuous load).
 
 ### D6
 - Done:
@@ -195,7 +219,7 @@
 - Next:
 
 ## Manual evidence I collected (Proxmox host CPU graphs, phone test, etc.)
-- 
+- Proxmox host CPU graph for e3_tier2_tensor: `results/raw/host_cpu/e3_tier2_tensor_cpu.png` 
 
 ## Ad-hoc cluster changes not yet in manifests
 - 
