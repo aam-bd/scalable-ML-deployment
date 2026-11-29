@@ -1,0 +1,40 @@
+{
+  "run_id": "step_1_rep_1",
+  "git_commit": "1423671d8857910ee243fb65582c92a68414ee6f",
+  "overlay": "tier2-static-2r",
+  "payload_format": "default",
+  "start_time_iso": "2026-11-29T11:07:28Z",
+  "end_time_iso": "2026-11-29T11:08:30Z",
+  "duration_sec": 62.03,
+  "locust_config": {
+    "users": 1,
+    "spawn_rate": 1,
+    "run_time": "60s",
+    "shape": "fixed"
+  },
+  "results_summary": {
+    "total_requests": 4573,
+    "total_failures": 0,
+    "failure_rate_pct": 0.0,
+    "requests_per_sec": 78.52,
+    "p50_latency_ms": 9.0,
+    "p95_latency_ms": 39.0,
+    "p99_latency_ms": 42.0
+  },
+  "per_pod_requests_served": {
+    "classifier-deployment-758c4c6b58-glzwn": 38
+  },
+  "pod_fair_share_ratios": {},
+  "client_cpu": {
+    "peak_pct": 29.2,
+    "avg_pct": 13.7
+  },
+  "kubectl_snapshots": {
+    "top_pods": "NAME                                     CPU(cores)   MEMORY(bytes)   \nclassifier-deployment-758c4c6b58-glzwn   8m           402Mi",
+    "top_nodes": "NAME                         CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   \nml-prototype-control-plane   131m         0%       1210Mi          7%"
+  },
+  "validity": {
+    "is_valid": true,
+    "flags": []
+  }
+}

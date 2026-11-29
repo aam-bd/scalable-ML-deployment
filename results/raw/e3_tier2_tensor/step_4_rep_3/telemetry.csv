@@ -1,0 +1,13 @@
+timestamp_epoch,timestamp_iso,ready_replicas,desired_replicas,hpa_current_cpu_pct,hpa_target_cpu_pct,pod_name,pod_cpu,pod_mem
+1795954445.508,2026-11-29T12:14:05Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,7m,401Mi
+1795954450.741,2026-11-29T12:14:10Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,10m,402Mi
+1795954455.991,2026-11-29T12:14:15Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,10m,402Mi
+1795954461.34,2026-11-29T12:14:21Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,10m,402Mi
+1795954466.596,2026-11-29T12:14:26Z,1,1,2,50,classifier-deployment-758c4c6b58-glzwn,7m,402Mi
+1795954471.824,2026-11-29T12:14:31Z,1,1,2,50,classifier-deployment-758c4c6b58-glzwn,7m,402Mi
+1795954477.05,2026-11-29T12:14:37Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,7m,402Mi
+1795954482.302,2026-11-29T12:14:42Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,7m,402Mi
+1795954487.523,2026-11-29T12:14:47Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,7m,402Mi
+1795954492.77,2026-11-29T12:14:52Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,7m,402Mi
+1795954498.008,2026-11-29T12:14:58Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,7m,401Mi
+1795954503.254,2026-11-29T12:15:03Z,1,1,1,50,classifier-deployment-758c4c6b58-glzwn,7m,401Mi

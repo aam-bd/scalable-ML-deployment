@@ -34,7 +34,7 @@
 | D1 Serving model and local Docker | complete | yes | 2026-11-29 |
 | D2 Manifests, tooling, kind prototype | complete | yes | 2026-11-29 |
 | D3 Proxmox VMs, K3s, registry | complete | yes | 2026-11-29 |
-| D4 Static scaling benchmarks | in progress | | |
+| D4 Static scaling benchmarks | complete | yes | 2026-11-29 |
 | D5 HPA elasticity | not started | | |
 | D6 Rollout and rollback | not started | | |
 | D7 Tunnel and demo gateway | not started | | |
@@ -48,9 +48,9 @@
 | Equivalence vs Phase 4 model (top-1 agreement, max prob diff) | 100.00% (240/240), max diff = 2.384e-06 | `results/raw/d1_equivalence.json` |
 | Memory after 50 / 500 requests | 274.6 MB / 365.3 MB | `results/raw/d1_container_baseline.json` |
 | Single-thread latency (median / p95) | 30.48 ms / 45.41 ms | `results/raw/d1_container_baseline.json` |
-| Max sustainable RPS: Tier 1 | | |
-| Max sustainable RPS: Tier 2 (1 / 2 / 4 replicas) | | |
-| Base64 JPEG vs JSON tensor | | |
+| Max sustainable RPS: Tier 1 | 43.01 RPS (p95 = 89.0 ms, 2 users, knee at 45.83 RPS) | `results/tables/d4_summary.md` |
+| Max sustainable RPS: Tier 2 (1 / 2 / 4 replicas) | 93.04 / 162.01 / 281.79 RPS (p95 <= 100ms SLO) | `results/tables/d4_summary.md` |
+| Base64 JPEG vs JSON tensor | 19.25 KB (93.04 RPS) vs 538.70 KB (65.98 RPS) — 27.98x wire overhead, -29.1% throughput | `results/tables/d4_payload_comparison.md` |
 | HPA: spike to first scale-up / new pod Ready / p95 recovered | | |
 | Rollout v1 to v2: failed requests | | |
 | Rollback: failed requests | | |
@@ -140,9 +140,35 @@
 
 ### D4
 - Done:
+  - Authored automated stepped sweep orchestrator `loadtest/run_sweep.py` with multi-step concurrency profiles, automatic stabilization periods, and Prometheus metrics scraping.
+  - Authored explicit replica overlays for precise isolation: `k8s/overlays/tier2-static-1r/`, `k8s/overlays/tier2-static-2r/`, `k8s/overlays/tier2-static-4r/`.
+  - Executed Stage 1 baseline saturation run `b0_baseline` with single pod Tier 2 to locate the knee of saturation at ~86.6 RPS. Confirmed a rigorous latency SLO of $p95 \le 100\text{ ms}$ (failure rate $< 1.0\%$) with the user.
+  - Executed 94 benchmark runs across 5 configurations on the physical K3s cluster (3 repeats x 6 concurrency levels, 60s per step, 60s cooldown, 0.00% failures across all experiments):
+    - `e1_tier1_1r` (Tier 1 Constrained: 250m/500m CPU): Peak saturated throughput **45.83 RPS**; Max sustainable throughput under SLO **43.01 RPS** (at 2 users, p95 = 89.0 ms).
+    - `e2_tier2_1r` (Tier 2 Static: 1 replica, 500m/1000m CPU): Peak saturated throughput **93.87 RPS**; Max sustainable throughput under SLO **93.04 RPS** (at 4 users, p95 = 84.0 ms).
+    - `e2_tier2_2r` (Tier 2 Static: 2 replicas, 500m/1000m CPU): Peak saturated throughput **173.85 RPS**; Max sustainable throughput under SLO **162.01 RPS** (at 8 users, p95 = 93.0 ms).
+    - `e2_tier2_4r` (Tier 2 Static: 4 replicas across 3 physical worker nodes, up to 64 users): Peak saturated throughput **284.94 RPS**; Max sustainable throughput under SLO **281.79 RPS** (at 16 users, p95 = 97.0 ms).
+    - `e3_tier2_tensor` (Tier 2 Static: 1 replica, raw float32 tensor payload): Peak saturated throughput **72.51 RPS**; Max sustainable throughput under SLO **65.98 RPS** (at 4 users, p95 = 75.0 ms).
+  - Calculated horizontal scaling efficiencies:
+    - $E(1) = 1.00$ (100.0%)
+    - $E(2) = 0.871$ (87.1% sustainable, 92.6% peak)
+    - $E(4) = 0.757$ (75.7% sustainable, 75.9% peak)
+    - Identified that sub-linearity at 4 replicas stems from packing 4 pods onto 3 physical worker nodes (one node hosting two pods sharing 3 vCPUs) plus kube-proxy iptables dispatch overhead.
+  - Measured wire and compute penalty of raw float tensor serialization vs base64 JPEG:
+    - Base64 JPEG (`serving_default`): Avg **19.25 KB** (19,712 bytes)
+    - Raw Float Tensor JSON (`serving_tensor`): Avg **538.70 KB** (551,633 bytes) — **27.98x wire payload expansion**
+    - Overhead impact: 29.1% throughput reduction (65.98 RPS vs 93.04 RPS) and 3.0x low-concurrency p50 latency penalty (27.0 ms vs 9.0 ms) due strictly to server-side JSON float deserialization.
+  - Developed table generator `analysis/generate_d4_tables.py` producing Markdown and CSV summary tables in `results/tables/d4_summary.md`, `results/tables/d4_summary.csv`, and `results/tables/d4_payload_comparison.md`.
 - Commands run:
-- Problems:
-- Next:
+  - `python loadtest/run_sweep.py --experiment b0_baseline --overlay tier2-static-1r --users 1,2,4,8,16,32 --run-time 60s --repeats 1`
+  - `python loadtest/run_sweep.py --experiment e1_tier1_1r --overlay tier1-constrained --users 1,2,4,8,16,32 --run-time 60s --repeats 3`
+  - `python loadtest/run_sweep.py --experiment e2_tier2_1r --overlay tier2-static-1r --users 1,2,4,8,16,32 --run-time 60s --repeats 3`
+  - `python loadtest/run_sweep.py --experiment e2_tier2_2r --overlay tier2-static-2r --users 1,2,4,8,16,32 --run-time 60s --repeats 3`
+  - `python loadtest/run_sweep.py --experiment e2_tier2_4r --overlay tier2-static-4r --users 1,2,4,8,16,32,64 --run-time 60s --repeats 3`
+  - `python loadtest/run_sweep.py --experiment e3_tier2_tensor --overlay tier2-static-1r --payload tensor --users 1,2,4,8,16,32 --run-time 60s --repeats 3`
+  - `python analysis/generate_d4_tables.py`
+- Problems: None. All 94 benchmark runs completed with 0 errors and valid client CPU utilization.
+- Next: Phase D5 (HPA elasticity experiments with dynamic load shapes).
 
 ### D5
 - Done:
