@@ -228,9 +228,40 @@
 
 ### D7
 - Done:
+  - Implemented FastAPI Demo Gateway in `demo/gateway/` (`main.py`, `requirements.txt`, `Dockerfile`):
+    - Modern, responsive web interface with drag-and-drop file upload, client-side preview, predicted class badge, uncalibrated softmax confidence percentage, and horizontal probability bar charts for all 6 classes.
+    - Added mandatory disclaimer banner: *"Confidence score is a normalized softmax probability distribution output, not a calibrated Bayesian confidence."*
+    - File validation: strict 5 MB file size limit and Pillow image integrity verification (`img.verify()` for `JPEG` and `PNG`). Rejects corrupt or non-image payloads with HTTP 400 and oversized payloads with HTTP 413.
+    - Inference forwarding: Base64-encodes uploaded image bytes and dispatches via async HTTP POST to K3s cluster NodePort `http://10.13.130.137:30501/v1/models/classifier:predict` using `serving_default` signature.
+    - Security & Privacy: In-memory sliding window rate limiter (30 requests / 60 seconds per client IP) returning HTTP 429 on burst; disabled public OpenAPI docs (`openapi_url=None`, `docs_url=None`, `redoc_url=None`); disabled CORS; strict exception suppression returning clean JSON errors with zero stack traces; strictly prohibited logging image binary bytes or base64 data.
+    - Health probe: `GET /healthz` verifying backend TF Serving model state `AVAILABLE`.
+  - Updated Ops Docker Compose configuration in `infra/ops/docker-compose.yml` and `infra/ops/.env.example` orchestrating 3 services:
+    - `registry`: Private Docker registry (`5000:5000`).
+    - `gateway`: FastAPI demo gateway container (`8000:8000`).
+    - `cloudflared`: Cloudflare Quick Tunnel (`cloudflare/cloudflared:latest`) routing outbound egress directly to `http://gateway:8000`.
+  - Deployed and launched the Ops Docker Compose stack on VM 105 (`ops`: `10.13.130.175`).
+  - Active Cloudflare Quick Tunnel created: `https://sail-poetry-cultural-reasons.trycloudflare.com`.
+  - Developed and executed automated security verification suite `demo/verify_security.py` executing 24 comprehensive boundary checks against the live public URL:
+    - Allowed routes (`GET /`, `GET /healthz`, `POST /predict`) return HTTP 200.
+    - All internal routes (`/v1/models/classifier`, `/metrics`, `/api/v1/namespaces`, `/docs`, `/openapi.json`, `/admin`, `/etc/passwd`) return HTTP 404 (100% isolated).
+    - All internal TCP ports (K8s API 6443, Proxmox 8006, SSH 22, Registry 5000, TF Serving 8501/30501, gRPC 8500/30500) are completely blocked/timed out from public internet.
+    - Non-image payload rejected with HTTP 400.
+    - Disguised text file rejected with HTTP 400.
+    - Oversized payload (>5 MB) rejected with HTTP 413.
+    - In-memory rate limiting triggers HTTP 429 on burst.
+    - Generated audit report: `docs/security_verification.md` with **24/24 tests passed (100% Boundary Isolation)**.
+  - Validated end-to-end inference across representative images for all 6 classes via the public tunnel (`buildings`, `forest`, `glacier`, `mountain`, `sea`, `street`), achieving < 15 ms TF Serving latency and < 16 ms gateway latency.
+  - Authored comprehensive, timed classroom demo script in `docs/DEMO_SCRIPT.md` covering architecture overview, live mobile upload demo, live HPA autoscale demonstration, and offline fallback contingency plans.
 - Commands run:
+  - `scp -r demo/gateway student@10.13.130.175:/opt/ops/gateway`
+  - `scp infra/ops/docker-compose.yml student@10.13.130.175:/opt/ops/docker-compose.yml`
+  - `ssh student@10.13.130.175 "cd /opt/ops && sudo docker compose up -d --build"`
+  - `python demo/verify_security.py --url https://sail-poetry-cultural-reasons.trycloudflare.com`
+  - `python scratch/test_classes_tunnel.py`
 - Problems:
-- Next:
+  1. Initial FastAPI configuration still exposed `/openapi.json` when `docs_url=None`. Resolved by explicitly setting `openapi_url=None`.
+  2. Oversized payload (5.2 MB) upload timed out under default 5s socket timeout due to residential uplink bandwidth. Extended probe timeout to 60s, confirming server cleanly returns HTTP 413.
+- Next: Phase D8 (Final analysis charts, README, claims check, presentation outline, and report compilation into docx).
 
 ### D8
 - Done:
