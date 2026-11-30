@@ -364,9 +364,23 @@
 
 ### D9D
 - Done:
+  - **Opt-In Safe Cluster Actions (`k8s/dashboard-rbac/actions-role.yaml`, `dashboard/backend/actions.py`, `dashboard/frontend/js/actions.js`):**
+    - Created isolated `ServiceAccount/dashboard-operator` + namespace `Role/dashboard-safe-actions` (`pods` get/list/delete, `deployments` + `deployments/scale` get/list/patch/update, `replicasets` get/list — zero `nodes`, `secrets`, `pods/exec`, or `kube-system`), audited via `kubectl auth can-i --list` into `results/dashboard/actions_rbac_audit.txt`.
+    - `ENABLE_SAFE_ACTIONS` defaults strictly to `false` (`404` when off or in `viewer`/`replay` mode); requires controller token + `K8S_ACTIONS_TOKEN`, `<dialog>` confirmation, `[1, 5]` bounds + HPA override warning, JSONL audit log (`results/dashboard/actions_audit.jsonl`), and inline `"dashboard action"` events.
+  - **Failover Demo Overlay (`k8s/overlays/demo-failover/`):** Created `3`-replica overlay with `topologySpreadConstraints` (`kubernetes.io/hostname`, `ScheduleAnyway`) and `tolerationSeconds: 30` (`vs` `300 s` K8s default) for fast node failover demos.
+  - **Hardened `viewer` Mode (`app.py`, `allocation.py`, `store.py`, `docker-compose.yml`, `verify_viewer_security.py`):** Added sliding-window IP rate limiter (`VIEWER_RATE_LIMIT_RPM=120` -> `HTTP 429`), disabled `/openapi.json` alongside `/docs`, redacted RFC1918 IPs across image strings & events (`10.13.xxx.xxx`), and passed exhaustive 19-endpoint x 5-method audit (`results/dashboard/viewer_security.md`, `0` write routes, `0` leaked IPs/secrets). Verified locally & in Compose profile per user decision (no extra public tunnel opened).
+  - **Session Recorder & Offline `REPLAY` Mode (`dashboard/backend/replay.py`, `frontend/js/replay.js`, `demo_recordings/`):** Recorded 4 live sessions offline-playable with `MODE: REPLAY`, Play/Pause/Scrubber, and `0.5x–5x` speed without cluster connectivity: `01_hpa_spike.jsonl` (`81` frames, `80.2 s`), `02_rolling_update_rollback.jsonl` (`84` frames, `83.5 s`), `03_pod_deletion_self_heal.jsonl` (`24` frames, `23.2 s`), `04_failover_demo.jsonl` (`54` frames, `53.4 s` — live `kubectl drain k3s-worker-3` finished in `31.09 s`, `3/3 Ready` at `32.8 s`, `100%` NodePort probe).
+  - **Documentation & Final Review:** Updated `docs/DASHBOARD.md` (all 3 modes, permissions, Proxmox VM stop/start + drain/uncordon steps, measured failover timeline, limitations), `docs/DEMO_SCRIPT.md` (8–10 min live + offline `REPLAY` flow), `docs/PRESENTATION_OUTLINE.md`, `README.md`, `docs/claims_check.md`, and `results/dashboard/final_review.md` (`replay` `65.23 MB`, `viewer` `73.35 MB`, `controller` `108.83 MB` RSS). Restored cluster cleanly to `1/1 v1`.
 - Commands run:
+  - `.venv\Scripts\python.exe -m pytest dashboard/backend/tests -v` (`15/15` passed)
+  - `.venv\Scripts\python.exe dashboard/backend/tests/verify_viewer_security.py` (`PASS`)
+  - `.venv\Scripts\python.exe -c "from dashboard.backend.tests.verify_ui_scenarios import assert_offline_assets; assert_offline_assets()"` (`0` external URLs)
+  - `kubectl apply -f k8s/dashboard-rbac/actions-role.yaml` & `kubectl kustomize k8s/overlays/demo-failover`
+  - Live recording scripts (`record_live_sessions.py`, `record_failover_drain.py`) & mode footprint / offline screenshot script
 - Problems:
-- Next:
+  1. Initial `verify_viewer_security.py` audit caught `GET /openapi.json` returning `200` and container image strings (`10.13.130.175:5000/...`) leaking raw RFC1918 LAN IPs in `viewer` mode; fixed by setting `openapi_url=None` in `viewer` mode and adding `mask_ips_in_text()` across image fields and event messages.
+  2. Live Proxmox VM power-off was kept strictly manual for operator safety per spec; live `04_failover_demo` was captured via `kubectl drain k3s-worker-3` -> replacement `Ready` (`32.8 s`, `100%` availability) -> `uncordon`, with full Proxmox VM stop/start instructions documented in `docs/DASHBOARD.md`.
+- Next: Capstone project complete (Phases D1–D9D).
 
 ## Manual evidence I collected (Proxmox host CPU graphs, phone test, etc.)
 - Proxmox host CPU graph for e3_tier2_tensor: `results/raw/host_cpu/e3_tier2_tensor_cpu.png` 

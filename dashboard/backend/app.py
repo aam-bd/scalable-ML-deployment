@@ -11,8 +11,9 @@ import json
 import logging
 import os
 import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
-from typing import List, Optional
+from typing import Deque, Dict, List, Optional
 
 import psutil
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile, status
@@ -20,6 +21,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from dashboard.backend.actions import SafeActionsManager
+from dashboard.backend.allocation import mask_ips_in_text
 from dashboard.backend.auth import require_controller_token
 from dashboard.backend.config import Settings
 from dashboard.backend.loadgen import (
@@ -29,6 +32,7 @@ from dashboard.backend.loadgen import (
     sample_schedule_preview,
     validate_loadtest_config,
 )
+from dashboard.backend.replay import ReplayStore, SessionRecorder
 from dashboard.backend.store import SQLiteHistoryStore, StateStore, utc_now_iso
 from dashboard.backend.collectors.k8s_watch import run_k8s_watch_collector
 from dashboard.backend.collectors.metrics_poller import run_metrics_collector
@@ -146,10 +150,32 @@ class StartLoadTestBody(BaseModel):
         )
 
 
-def _compose_snapshot(settings: Settings, state_store: StateStore, loadgen: Optional[LoadTestManager]) -> dict:
+class DeletePodBody(BaseModel):
+    pod_name: str
+
+
+class ScaleBody(BaseModel):
+    replicas: int = Field(ge=1, le=5)
+
+
+class StartRecordingBody(BaseModel):
+    name: str = "live_session"
+    title: Optional[str] = None
+
+
+def _compose_snapshot(
+    settings: Settings,
+    state_store: StateStore,
+    loadgen: Optional[LoadTestManager],
+    recorder: Optional[SessionRecorder] = None,
+) -> dict:
     snap = state_store.snapshot(mode=settings.mode)
-    if settings.mode == "controller" and loadgen is not None:
-        snap["loadtest"] = loadgen.live_snapshot()
+    if settings.mode == "controller":
+        snap["actions_enabled"] = bool(settings.enable_safe_actions)
+        if loadgen is not None:
+            snap["loadtest"] = loadgen.live_snapshot()
+        if recorder is not None:
+            snap["recording"] = recorder.status()
     return snap
 
 
@@ -168,6 +194,24 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
         if settings.mode == "controller"
         else None
     )
+    actions_mgr: Optional[SafeActionsManager] = (
+        SafeActionsManager(settings=settings, state_store=state_store)
+        if settings.mode == "controller" and settings.enable_safe_actions
+        else None
+    )
+    recorder: Optional[SessionRecorder] = (
+        SessionRecorder(
+            recordings_dir=settings.recordings_dir,
+            snapshot_fn=lambda: _compose_snapshot(settings, state_store, loadgen, None),
+        )
+        if settings.mode == "controller"
+        else None
+    )
+    replay_store: Optional[ReplayStore] = (
+        ReplayStore(recordings_dir=settings.recordings_dir)
+        if settings.mode in ("controller", "replay")
+        else None
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -182,6 +226,8 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
             tasks.append(asyncio.create_task(_maintenance_loop(history_store)))
         yield
         app.state.stop_event.set()
+        if recorder is not None and recorder.is_recording():
+            await recorder.stop()
         if loadgen is not None and loadgen.is_running():
             await loadgen.stop_run(reason="Server shutdown")
         for t in tasks:
@@ -192,8 +238,9 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
 
     app = FastAPI(
         title="K3s ML Serving Dashboard Backend",
-        version="0.9.3",
+        version="0.9.4",
         docs_url=None if settings.mode == "viewer" else "/docs",
+        openapi_url=None if settings.mode == "viewer" else "/openapi.json",
         redoc_url=None,
         lifespan=lifespan,
     )
@@ -201,7 +248,34 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     app.state.store = state_store
     app.state.history = history_store
     app.state.loadgen = loadgen
+    app.state.actions = actions_mgr
+    app.state.recorder = recorder
+    app.state.replay = replay_store
     app.state.process = psutil.Process(os.getpid())
+
+    if settings.mode == "viewer":
+        rate_buckets: Dict[str, Deque[float]] = defaultdict(deque)
+
+        @app.middleware("http")
+        async def viewer_hardening_middleware(request: Request, call_next):
+            if settings.viewer_rate_limit_rpm > 0:
+                fwd = request.headers.get("x-forwarded-for", "")
+                client_ip = fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown")
+                now_ts = time.time()
+                q = rate_buckets[client_ip]
+                while q and (now_ts - q[0]) > 60.0:
+                    q.popleft()
+                if len(q) >= settings.viewer_rate_limit_rpm:
+                    return JSONResponse(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        content={"detail": "Rate limit exceeded on viewer endpoint"},
+                        headers={"Retry-After": "60"},
+                    )
+                q.append(now_ts)
+            response = await call_next(request)
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["Referrer-Policy"] = "no-referrer"
+            return response
 
     @app.get("/", response_class=HTMLResponse)
     async def get_root():
@@ -217,7 +291,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
 
     @app.get("/api/snapshot")
     async def get_snapshot():
-        return JSONResponse(content=_compose_snapshot(settings, state_store, loadgen))
+        return JSONResponse(content=_compose_snapshot(settings, state_store, loadgen, recorder))
 
     @app.get("/api/history")
     async def get_history(
@@ -239,6 +313,8 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/events")
     async def get_events(limit: int = Query(default=100, ge=1, le=500)):
         events = history_store.query_events(limit=limit)
+        if settings.mode == "viewer":
+            events = [{**ev, "message": mask_ips_in_text(ev.get("message"))} for ev in events]
         return {
             "generated_at": utc_now_iso(),
             "count": len(events),
@@ -252,7 +328,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
             while not stop_ev.is_set():
                 if await request.is_disconnected():
                     break
-                payload = json.dumps(_compose_snapshot(settings, state_store, loadgen))
+                payload = json.dumps(_compose_snapshot(settings, state_store, loadgen, recorder))
                 yield f"data: {payload}\n\n"
                 try:
                     await asyncio.wait_for(stop_ev.wait(), timeout=1.0)
@@ -357,6 +433,67 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
                 media_type=media_type,
                 filename=f"DEMO_LOAD_{run_id}.{ext}",
             )
+
+        if recorder is not None:
+
+            @app.get("/api/recording/status")
+            async def get_recording_status():
+                return recorder.status()
+
+            @app.post("/api/recording/start", dependencies=[Depends(require_controller_token)])
+            async def start_recording(body: StartRecordingBody):
+                try:
+                    return await recorder.start(name=body.name, title=body.title)
+                except RuntimeError as e:
+                    raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+
+            @app.post("/api/recording/stop", dependencies=[Depends(require_controller_token)])
+            async def stop_recording():
+                return await recorder.stop()
+
+        if actions_mgr is not None:
+
+            @app.get("/api/actions/config")
+            async def get_actions_config():
+                return {
+                    "enabled": True,
+                    "scale_min": 1,
+                    "scale_max": 5,
+                    "token_configured": bool(settings.k8s_actions_token),
+                }
+
+            @app.get("/api/actions/audit")
+            async def get_actions_audit(limit: int = Query(default=50, ge=1, le=200)):
+                return {"audit": actions_mgr.list_audit(limit=limit)}
+
+            @app.post("/api/actions/delete-pod", dependencies=[Depends(require_controller_token)])
+            async def action_delete_pod(body: DeletePodBody):
+                return await actions_mgr.delete_pod(body.pod_name)
+
+            @app.post("/api/actions/scale", dependencies=[Depends(require_controller_token)])
+            async def action_scale_deployment(body: ScaleBody):
+                return await actions_mgr.scale_deployment(body.replicas)
+
+            @app.post("/api/actions/rollout-restart", dependencies=[Depends(require_controller_token)])
+            async def action_rollout_restart():
+                return await actions_mgr.rollout_restart()
+
+            @app.post("/api/actions/rollout-undo", dependencies=[Depends(require_controller_token)])
+            async def action_rollout_undo():
+                return await actions_mgr.rollout_undo()
+
+    if settings.mode in ("controller", "replay") and replay_store is not None:
+
+        @app.get("/api/replay/sessions")
+        async def list_replay_sessions():
+            return {"sessions": replay_store.list_sessions()}
+
+        @app.get("/api/replay/sessions/{session_id}")
+        async def get_replay_session(session_id: str):
+            data = replay_store.load_session(session_id)
+            if not data:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recording session not found")
+            return data
 
     return app
 

@@ -13,6 +13,7 @@ from dashboard.backend.allocation import (
     compute_node_allocations,
     compute_pod_spec_resources,
     mask_ip,
+    mask_ips_in_text,
     parse_cpu_millicores,
     parse_memory_mib,
 )
@@ -571,6 +572,7 @@ class StateStore:
                 if is_viewer:
                     pod_ip = mask_ip(pod_ip)
                     host_ip = mask_ip(host_ip)
+                    images = [mask_ips_in_text(im) for im in images]
 
                 pods_out.append({
                     "name": p_name,
@@ -609,7 +611,7 @@ class StateStore:
                     "ready_replicas": st.get("readyReplicas", 0),
                     "available_replicas": st.get("availableReplicas", 0),
                     "updated_replicas": st.get("updatedReplicas", 0),
-                    "image": containers[0].get("image") if containers else None,
+                    "image": (mask_ips_in_text(containers[0].get("image")) if is_viewer else containers[0].get("image")) if containers else None,
                 })
 
             # Normalize replicasets
@@ -623,7 +625,7 @@ class StateStore:
                     "desired_replicas": spec.get("replicas", 0),
                     "ready_replicas": st.get("readyReplicas", 0),
                     "revision": r.get("metadata", {}).get("annotations", {}).get("deployment.kubernetes.io/revision"),
-                    "image": containers[0].get("image") if containers else None,
+                    "image": (mask_ips_in_text(containers[0].get("image")) if is_viewer else containers[0].get("image")) if containers else None,
                 })
 
             # Normalize HPAs
@@ -692,5 +694,8 @@ class StateStore:
                     "endpoints": ep_out,
                 },
                 "probe": dict(self.probe_latest),
-                "recent_events": list(self.recent_events)[:30],
+                "recent_events": [
+                    {**ev, "message": mask_ips_in_text(ev.get("message"))}
+                    for ev in list(self.recent_events)[:30]
+                ] if is_viewer else list(self.recent_events)[:30],
             }

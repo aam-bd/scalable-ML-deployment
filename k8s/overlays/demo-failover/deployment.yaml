@@ -1,0 +1,28 @@
+# Phase D9D Failover Demo Overlay:
+# - 3 replicas spread across worker nodes via topologySpreadConstraints
+# - Short 30s not-ready/unreachable tolerations (default Kubernetes wait is 300s / 5 min)
+#   so VM-stop / node-loss failover completes within live classroom demo timeframes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: classifier-deployment
+spec:
+  replicas: 3
+  template:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: classifier-serving
+      tolerations:
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30

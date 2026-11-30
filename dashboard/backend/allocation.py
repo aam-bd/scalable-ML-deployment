@@ -193,3 +193,13 @@ def compute_node_allocations(
             "metrics_timestamp": nm.get("timestamp"),
         })
     return result
+
+
+_PRIVATE_IPV4_RE = re.compile(r"\b(10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\b")
+
+
+def mask_ips_in_text(text: Optional[str]) -> Optional[str]:
+    """Masks RFC1918 IPv4 literals inside image tags and event messages in viewer mode."""
+    if text is None:
+        return None
+    return _PRIVATE_IPV4_RE.sub(r"\1.xxx.xxx", str(text))

@@ -1,0 +1,14 @@
+{
+  "replay": {
+    "rss_mb": 65.23,
+    "cpu_pct": 0.0
+  },
+  "viewer": {
+    "rss_mb": 73.35,
+    "cpu_pct": 1.0
+  },
+  "controller": {
+    "rss_mb": 108.83,
+    "cpu_pct": 0.8
+  }
+}

@@ -4,7 +4,8 @@ const GHOST_TTL_MS = 45000;
 
 export const appState = {
   snapshot: null,
-  sseStatus: "connecting", // connecting | connected | disconnected
+  sseStatus: "connecting", // connecting | connected | disconnected | replay
+  replayActive: false,
   paused: false,
   windowKey: "5m",
   eventFilter: "all",
@@ -272,8 +273,33 @@ export function ingestLiveSnapshot(snap) {
 
 let _eventSource = null;
 
+export function resetSeriesBuffers() {
+  const s = appState.series;
+  s.timestamps = [];
+  s.nodeCpuPct.clear();
+  s.nodeMemPct.clear();
+  s.nodeReady.clear();
+  s.podCpuM.clear();
+  s.podRps.clear();
+  s.deployDesired = [];
+  s.deployReady = [];
+  s.probeLatencyMs = [];
+  s.probeUp = [];
+  appState.events = [];
+  appState.previousPodMap.clear();
+  appState.ghostPods.clear();
+}
+
+export function stopSseStream() {
+  if (_eventSource) {
+    _eventSource.close();
+    _eventSource = null;
+  }
+}
+
 export function startSseStream() {
   if (_eventSource) _eventSource.close();
+  if (appState.replayActive) return;
   appState.sseStatus = "connecting";
   notify();
 
@@ -285,10 +311,18 @@ export function startSseStream() {
     notify();
   };
   _eventSource.onmessage = (ev) => {
+    if (appState.replayActive) return;
     appState.sseStatus = "connected";
     if (appState.paused) return;
     try {
       const snap = JSON.parse(ev.data);
+      if (snap.mode === "replay") {
+        appState.snapshot = snap;
+        appState.sseStatus = "replay";
+        stopSseStream();
+        notify();
+        return;
+      }
       ingestLiveSnapshot(snap);
       notify();
       if (isOneshot && _eventSource) {

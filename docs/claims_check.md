@@ -78,3 +78,18 @@ Every numerical metric, hardware specification, latency value, throughput figure
 |:---|:---|:---|:---|
 | Automated Boundary Verification | `24 / 24` checks passed (`GET /`, `/healthz`, `/predict` 200; internal paths 404; ports `6443, 8006, 22, 5000, 8501, 30501, 8500, 30500` blocked; invalid payload 400; `>5 MB` payload 413; burst rate limit 429) | `docs/security_verification.md` | `python demo/verify_security.py --url https://sail-poetry-cultural-reasons.trycloudflare.com` |
 | End-to-End Public Prediction Latency | `< 20 ms` TF Serving latency across 6 test classes (`14.5 ms` – `19.9 ms`) | `PROGRESS.md` (Section D7) | `python scratch/test_classes_tunnel.py` |
+
+---
+
+## 7. Dashboard, Visual Load Tester, Viewer Security & Replay Claims (Phase D9)
+
+| Claim / Metric | Reported Value | Source File | Producing Command / Script |
+|:---|:---|:---|:---|
+| Dashboard Backend Memory & CPU (`controller` / `viewer` / `replay`) | Initial D9A `67.03 MB` RSS (`1.7%` CPU); D9D multi-mode with pre-cached loadgen payloads: `replay` `65.23 MB` (`0.0%` CPU), `viewer` `73.35 MB` (`1.0%` CPU), `controller` `108.83 MB` (`0.8%` CPU); `k3s-server` control-plane delta `+87.8 m` (`23.2 m` idle vs `111.0 m` active) | `results/dashboard/footprint.json`, `results/dashboard/footprint_modes.json` | D9A/D9D footprint harness |
+| `metrics-server` Observed Poll Cadence | `20.0 s` observed interval (matching K8s requests/limits `500m`/`384Mi` and `1000m`/`768Mi`) | `results/dashboard/data_validation.md` | Live D9A validation |
+| Visual Load Tester Safety Caps & Auto-Stop | `250 RPS` max, `32` max users, `300 s` max duration, `80 RPS` confirmation threshold, `>20%` (`10s`) auto-stop | `dashboard/backend/config.py`, `dashboard/backend/tests/test_loadgen.py` | `.venv\Scripts\python.exe -m pytest dashboard/backend/tests -v` |
+| Dashboard LoadGen vs Locust Agreement (3 Levels + Closed Loop) | `24.83 vs 25.11` (`25 RPS`), `47.67 vs 48.22` (`48 RPS`), `87.39 vs 88.05` (`88 RPS`), `77.68 vs 78.69` (`N=1`), `89.15 vs 91.81` (`N=4`); `0%` errors, `<=40.6%` gen CPU | `results/dashboard/loadgen_validation.md` | 3-level comparison benchmark |
+| Live `DEMO LOAD` HPA Spike Interaction (`1 -> 4` Replicas) | Run `20261130_073603_09b6b7`: `6,373` requests (`15 -> 90 -> 15 RPS`), `0` errors (`0.0%`), `1 -> 4` pods at `199%` CPU, `p99` recovered from `696 ms` to `109 ms` | `results/dashboard/runs/20261130_073603_09b6b7/summary.json`, `PROGRESS.md` | Live HPA spike verification |
+| Viewer Mode Security & Rate Limit Audit | `0` write routes; `19` forbidden endpoints (`404/405` across `GET/POST/PUT/PATCH/DELETE`); `0` unmasked cluster/registry IPs; `0` credential strings leaked; HTTP `429` verified | `results/dashboard/viewer_security.md` | `.venv\Scripts\python.exe dashboard/backend/tests/verify_viewer_security.py` |
+| Failover Overlay & Live Drain Timeline | `tolerationSeconds: 30` (`vs` `300 s` K8s default), `3` replicas spread; live `kubectl drain k3s-worker-3` finished in `31.09 s`, `3/3 Ready` at `32.8 s`, `100%` NodePort probe (`11.57–13.74 ms`) | `k8s/overlays/demo-failover/deployment.yaml`, `results/dashboard/final_review.md` | Live drain failover recording |
+| Offline Demo Recordings (`demo_recordings/`) | `01_hpa_spike` (`81` frames, `80.2 s`), `02_rolling_update_rollback` (`84` frames, `83.5 s`), `03_pod_deletion_self_heal` (`24` frames, `23.2 s`), `04_failover_demo` (`54` frames, `53.4 s`) | `demo_recordings/*.jsonl`, `results/dashboard/final_review.md` | Live recorder + `ReplayStore.list_sessions()` |

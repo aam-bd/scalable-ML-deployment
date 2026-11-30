@@ -84,9 +84,97 @@ For each node $n$, aggregating strictly across scheduled pods where $\text{phase
 
 ---
 
-## 6. Empirical Footprint & Validation Summary (Phase D9A)
+## 6. Empirical Footprint & Validation Summary (Phase D9A–D9D)
 
-Measured in `results/dashboard/footprint.json` and `results/dashboard/data_validation.md`:
+Measured in `results/dashboard/footprint.json`, `results/dashboard/data_validation.md`, and `results/dashboard/loadgen_validation.md`:
 - **Backend Memory Footprint:** **`67.03 MB` RSS** (well below the `250 MB` limit) and **`1.7%` CPU**.
 - **`k3s-server` Control Plane Impact:** Averaged `23.2 m` CPU without dashboard polling vs. `111.0 m` (`5%`–`6%` of 2 vCPU) with all watch streams, `metrics-server` polling, and 5s `pods/proxy` scraping active (`+87.8 m` delta).
 - **Accuracy vs. `kubectl`:** Node allocatable, pod CPU/memory requests (`500m`/`384Mi`) and limits (`1000m`/`768Mi`), and `metrics-server` usage matched `kubectl describe node` and `kubectl top` exactly within the observed `20.0 s` metrics refresh window.
+
+---
+
+## 7. Opt-In Safe Cluster Actions (`actions-role.yaml`, OFF by Default)
+
+Write permissions are isolated from `dashboard-reader` inside `k8s/dashboard-rbac/actions-role.yaml`:
+- **ServiceAccount / Role:** `dashboard-operator` bound strictly in namespace `default` to `Role/dashboard-safe-actions` (`pods`: `get, list, delete`; `deployments` & `deployments/scale`: `get, list, patch, update`; `replicasets`: `get, list`).
+- **Explicit Exclusions:** Zero permissions on `nodes` (`drain`/`cordon`), `secrets`, `pods/exec`, or `kube-system`. Verified in `results/dashboard/actions_rbac_audit.txt`.
+- **Opt-In Activation:** `ENABLE_SAFE_ACTIONS` defaults to `false`. Actions appear in UI and API routes (`/api/actions/*`) **only** when `DASHBOARD_MODE=controller`, `ENABLE_SAFE_ACTIONS=true`, and both `DASHBOARD_CONTROLLER_TOKEN` and `K8S_ACTIONS_TOKEN` (from `dashboard-operator`) are set in untracked `dashboard/.env`.
+- **Audit Log & Guardrails:** Every action requires a `<dialog>` confirmation, scales only within `[1, 5]` (displaying an inline warning if `classifier-hpa` is active), appends to `results/dashboard/actions_audit.jsonl`, and injects a `"dashboard action"` event in the timeline.
+
+---
+
+## 8. How to Run All 3 Modes (`controller`, `viewer`, `replay`)
+
+1. **Controller Mode (Laptop on Local LAN):**
+   ```powershell
+   $env:DASHBOARD_MODE="controller"
+   $env:PYTHONPATH="e:\SICIP\deployment"
+   .venv\Scripts\python.exe -m uvicorn dashboard.backend.app:app --host 127.0.0.1 --port 8080
+   ```
+2. **Viewer Mode (`ops` VM or Read-Only Compose Profile):**
+   ```bash
+   cd dashboard
+   docker compose --profile viewer up -d --build
+   ```
+   - Disables `/docs`, `/openapi.json`, `/api/loadtest/*`, `/api/actions/*`, `/api/recording/*`, `/api/replay/*`.
+   - Masks node, pod, registry (`10.13.xxx.xxx`), and event RFC1918 IPv4 literals and enforces sliding-window per-IP rate limiting (`VIEWER_RATE_LIMIT_RPM=120` -> HTTP `429`).
+3. **Offline Replay Mode (Zero Cluster Connection Required):**
+   ```powershell
+   $env:DASHBOARD_MODE="replay"
+   $env:ENABLE_COLLECTORS="false"
+   $env:PYTHONPATH="e:\SICIP\deployment"
+   .venv\Scripts\python.exe -m uvicorn dashboard.backend.app:app --host 127.0.0.1 --port 8082
+   ```
+   Or via Docker Compose: `docker compose --profile replay up -d`. Open `http://127.0.0.1:8082`, select a saved `.jsonl` session from `demo_recordings/` (or load a local `.jsonl` file), and use **Play / Pause / Scrubber / `0.5x–5x` Speed**.
+
+---
+
+## 9. Failover Demo Overlay & Node Failure / Drain Instructions (Operator Steps)
+
+`k8s/overlays/demo-failover/` configures `replicas: 3`, `topologySpreadConstraints` across `kubernetes.io/hostname`, and **`tolerationSeconds: 30`** for `node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable` (vs Kubernetes' default **`300 s` / 5 minutes**) so pod eviction and rescheduling complete live inside a classroom demonstration.
+
+> **Important Rule:** Always execute Proxmox VM shutdowns and `kubectl drain`/`uncordon` manually from Proxmox UI / terminal while watching the dashboard. Never expose hypervisor actions in the dashboard backend.
+
+### Procedure A: Planned Maintenance (`kubectl drain` & `uncordon`)
+1. Apply the failover overlay and confirm pods spread across workers:
+   ```powershell
+   kubectl apply -k k8s/overlays/demo-failover
+   kubectl get pods -l app=classifier-serving -o wide
+   ```
+2. Pick one worker hosting a pod (e.g., `k3s-worker-3`) and start recording in the dashboard (`04_failover_demo`), then drain cleanly:
+   ```powershell
+   kubectl drain k3s-worker-3 --ignore-daemonsets --delete-emptydir-data
+   ```
+3. Watch in the dashboard: `Service NodePort Probe` stays `100%`, evicted pod transitions `Terminating -> Ghost`, replacement schedules onto a surviving node, and transitions `ContainerCreating -> Ready`.
+4. Restore scheduling afterward:
+   ```powershell
+   kubectl uncordon k3s-worker-3
+   ```
+   **Measured Live Rehearsal (`demo_recordings/04_failover_demo.jsonl`, `54` frames):**
+   - `T+0.0 s`: `kubectl drain k3s-worker-3 --ignore-daemonsets --delete-emptydir-data --force` issued while 3 pods ran across `k3s-server` (`2vhxj`), `k3s-worker-1` (`87ds7`), and `k3s-worker-3` (`p85tp`).
+   - `T+31.09 s`: Drain completed (`p85tp` evicted with `preStop` drain hook); replacement pod `hzb9b` scheduled onto healthy `k3s-worker-2`.
+   - `T+32.80 s`: Deployment reached `3/3 Ready` with `100%` `synthetic_probe` availability (`11.57–13.74 ms` NodePort latency, `0` dropped probes).
+   - `T+40 s+`: `kubectl uncordon k3s-worker-3` restored scheduling cleanly.
+
+### Procedure B: Unplanned Node Loss (Proxmox UI VM Stop & Restart)
+1. Ensure `demo-failover` overlay (`tolerationSeconds: 30`) is active and the dashboard is open + recording.
+2. In **Proxmox VE Web UI (`https://10.13.130.18:8006`)**, select **VM 103 (`k3s-worker-3`) -> Stop** (simulates abrupt host power loss).
+3. Observe exact cluster timeline on the dashboard:
+   - **`T+0 s`:** VM stops; existing `1/1` pods on surviving workers (`k3s-worker-1`, `k3s-worker-2`) continue serving traffic.
+   - **`T+40 s` (`node-monitor-grace-period`):** Node `k3s-worker-3` flips `Ready -> NodeNotReady` (banner + `NodeNotReady` marker).
+   - **`T+70 s` (`+30 s` `tolerationSeconds`):** Node lifecycle controller marks pod on `k3s-worker-3` `Terminating`, ReplicaSet spawns replacement on a healthy worker, and pod reaches `Ready` (~`2.7 s` startup).
+4. In **Proxmox VE Web UI**, click **Start** on **VM 103 (`k3s-worker-3`)** and verify all 4 nodes return `Ready`.
+
+---
+
+## 10. Troubleshooting & Honest Limitations
+
+- **Troubleshooting:**
+  - *401 on Load Test / Actions:* Ensure `DASHBOARD_CONTROLLER_TOKEN` in `.env` matches the Controller Token field in the UI (`sessionStorage`).
+  - *503 on Actions:* Set `ENABLE_SAFE_ACTIONS=true` and populate `K8S_ACTIONS_TOKEN` from `kubectl create token dashboard-operator -n default`.
+  - *SSE Shows Gaps / `STALE`:* Real outages or API disconnects inject explicit `null` gaps (`spanGaps: false`); check K3s API reachability and `metrics-server` health.
+- **Limitations:**
+  - **Demo Load != Formal Benchmark:** Browser-driven `DEMO LOAD` shares the laptop LAN and single-process event loop; use headless Phase D4–D6 Locust sweeps for reproducible saturation research.
+  - **Metrics Resolution:** `metrics-server` refreshes on ~`15–20 s` windows, whereas `k8s_watch` streams sub-second and `synthetic_probe` ticks every `1 s`.
+  - **L4 Keep-Alive Stickiness:** With HTTP keep-alive ON, new HPA or replacement pods receive less traffic until existing pooled connections recycle or new requests arrive.
+  - **Single Hypervisor Testbed:** VMs share one Proxmox physical host, so VM stop tests simulate node-level K8s control-plane eviction behavior cleanly while sharing underlying host memory/CPU.

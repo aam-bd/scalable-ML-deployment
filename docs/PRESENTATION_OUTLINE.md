@@ -62,10 +62,20 @@
 - **Key Message:** A FastAPI gateway enforces 5 MB size limits, Pillow JPEG/PNG verification, in-memory IP rate limiting, and zero stack-trace leaks over an outbound Cloudflare Quick Tunnel (`24/24` security boundary checks passed).
 - **Visual:** `docs/security_verification.md` summary table (`0` open inbound ports; K8s API, Proxmox, SSH, TF Serving unreachable).
 
-### Slide 12: Limitations, Honest Assessment & Live Demo
-- **Title:** Engineering Constraints & Live System Demonstration
-- **Key Message:** Open acknowledgment of single physical host contention, CPU-only inference, baked-in model coupling, and LAN client bias, followed by live classroom demonstration.
-- **Live Demo:** Execute `docs/DEMO_SCRIPT.md` (Mobile/laptop upload over `trycloudflare.com` + LAN `kubectl get hpa -w` & `kubectl get pods -w` spike).
+### Slide 12: Live K3s Observability Dashboard & Visual Load Tester (Phases D9A–D9C)
+- **Title:** Real-Time Kubernetes & TensorFlow Serving Cockpit (Offline-First)
+- **Key Message:** Built a custom `67.03 MB` FastAPI + vendored `uPlot` dashboard unifying real-time K8s watch streams, `20s` `metrics-server` telemetry, `5s` TF Serving pod counters, and `1s` NodePort health with zero interpolation across outages (`+87.8 m` control-plane overhead).
+- **Visual:** `results/dashboard/screenshots/08_loadgen_hpa_full.png` showing controller-only `DEMO LOAD` safety-capped spike testing (`250 RPS` cap, `>20%` auto-stop) driving HPA `1 -> 4` scale-out and `p99` recovery (`696 -> 109 ms`).
+
+### Slide 13: Hardened Modes, Failover Overlay & Offline Session Replay (Phase D9D)
+- **Title:** Security Separation (`controller` / `viewer` / `replay`) & Fast Node Failover
+- **Key Message:** Read-only `viewer` mode removes all control/load-test/action endpoints (`404/405`), masks cluster/registry IPs (`10.13.xxx.xxx`), and enforces `120 RPM` rate limiting; opt-in `actions-role.yaml` remains off by default; `demo-failover` overlay cuts node-loss eviction toleration from `300 s` to `30 s`; recorded `.jsonl` sessions replay offline at `0.5x–5x`.
+- **Visual:** `results/dashboard/screenshots/09_viewer_no_loadgen.png` & live `REPLAY` bar.
+
+### Slide 14: Limitations, Honest Assessment & Live Demonstration
+- **Title:** Engineering Constraints, Measurement Nuances & Live Demo
+- **Key Message:** Transparent assessment: (1) `DEMO LOAD` shares the browser laptop asyncio loop and is explicitly labeled non-benchmark; (2) `metrics-server` (`~20s`) lags behind `1s` probes; (3) single Proxmox hypervisor host introduces shared CPU contention under 4-pod sweeps; (4) `viewer` mode masks internal IPs rather than proxying arbitrary K8s state.
+- **Live Demo:** Execute `docs/DEMO_SCRIPT.md` (Controller dashboard + live `DEMO LOAD` HPA spike + safe pod deletion + rollout/failover, or instant `REPLAY` offline fallback).
 
 ---
 

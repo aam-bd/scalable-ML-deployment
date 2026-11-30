@@ -1,0 +1,44 @@
+# Opt-in Safe Actions RBAC for Controller Mode (Phase D9D)
+# Strictly scoped to namespace "default" and bound ONLY to "dashboard-operator" SA.
+# Read-only "dashboard-reader" SA remains unchanged; ENABLE_SAFE_ACTIONS defaults to false.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dashboard-operator
+  namespace: default
+  labels:
+    app: ml-dashboard
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dashboard-safe-actions
+  namespace: default
+  labels:
+    app: ml-dashboard
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/scale"]
+    verbs: ["get", "list", "patch", "update"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dashboard-safe-actions-binding
+  namespace: default
+  labels:
+    app: ml-dashboard
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: dashboard-safe-actions
+subjects:
+  - kind: ServiceAccount
+    name: dashboard-operator
+    namespace: default

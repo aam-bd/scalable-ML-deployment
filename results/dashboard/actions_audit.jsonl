@@ -1,0 +1,2 @@
+{"ts": "2026-11-30T08:02:03.282654+00:00", "source": "dashboard action", "action": "rollout_undo", "target": "Deployment/classifier-deployment", "outcome": "ok", "detail": "Rolled back Deployment from revision 7 to revision 6"}
+{"ts": "2026-11-30T08:02:56.419788+00:00", "source": "dashboard action", "action": "delete_pod", "target": "Pod/classifier-deployment-5bcd6cc4dd-765t9", "outcome": "ok", "detail": "Deleted pod classifier-deployment-5bcd6cc4dd-765t9 (ReplicaSet will recreate)"}

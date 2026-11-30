@@ -232,3 +232,15 @@ python demo/verify_security.py --url https://<active-subdomain>.trycloudflare.co
 ```powershell
 python analysis/make_charts.py
 ```
+
+---
+
+## 7. Live Cluster Dashboard, Visual Load Tester & Offline Replay (Phase D9)
+
+An offline-first FastAPI + vendored `uPlot` dashboard provides live Kubernetes & TensorFlow Serving telemetry across three isolated modes (see [docs/DASHBOARD.md](docs/DASHBOARD.md)):
+
+- **Controller Mode (`DASHBOARD_MODE=controller`):** Unmasked LAN monitoring, real-time pod map & 45s ghost trail, synchronized `uPlot` telemetry (`spanGaps: false`), safety-capped Visual Load Tester (`DEMO LOAD`, `<= 250 RPS`, Locust cross-validated in [results/dashboard/loadgen_validation.md](results/dashboard/loadgen_validation.md)), opt-in safe cluster actions (`ENABLE_SAFE_ACTIONS=false` default, separate `actions-role.yaml`), and session recorder.
+- **Viewer Mode (`DASHBOARD_MODE=viewer`):** Strictly read-only (`0` write/load-test/action routes, `/docs` & `/openapi.json` disabled), RFC1918 IP masking (`10.13.xxx.xxx`), and sliding-window IP rate limiting ([results/dashboard/viewer_security.md](results/dashboard/viewer_security.md)).
+- **Offline Replay Mode (`DASHBOARD_MODE=replay`):** Zero-cluster playback of recorded `.jsonl` sessions in `demo_recordings/` (HPA spike, rolling update + rollback, pod deletion, failover) with `REPLAY` badge, scrubber, and `0.5x–5x` speed controls.
+
+![Dashboard Visual Load Tester & HPA Reaction](results/dashboard/screenshots/08_loadgen_hpa_full.png)

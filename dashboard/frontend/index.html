@@ -39,6 +39,36 @@
     <span id="alertBannerText">Telemetry source issue detected.</span>
   </div>
 
+  <!-- Phase D9D Replay & Session Recording Bar (Controller & Replay modes only; hidden in Viewer) -->
+  <section class="replay-bar hidden" id="replaySection" aria-labelledby="replayBarTitle">
+    <div class="replay-left">
+      <span class="pill replay-pill" id="replayBarTitle">REPLAY</span>
+      <select id="replaySessionSelect" class="lg-select small" aria-label="Select recorded session">
+        <option value="">Recorded sessions...</option>
+      </select>
+      <label for="replayLocalFile" class="ctrl-btn small replay-file-btn">Load .jsonl</label>
+      <input type="file" id="replayLocalFile" accept=".jsonl,application/x-ndjson" class="sr-only">
+      <button type="button" class="ctrl-btn small" id="replayPlayBtn" disabled>▶ Play</button>
+      <button type="button" class="ctrl-btn small" id="replayPauseBtn" disabled>⏸ Pause</button>
+      <label for="replaySpeedSelect" class="sub-note">Speed</label>
+      <select id="replaySpeedSelect" class="lg-select small" aria-label="Replay speed">
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1x</option>
+        <option value="2">2x</option>
+        <option value="5">5x</option>
+      </select>
+      <input type="range" id="replayScrubRange" min="0" max="0" value="0" aria-label="Replay timeline scrubber" disabled>
+      <span class="pill time-pill" id="replayTimeLabel">0.0s / 0.0s</span>
+      <button type="button" class="ctrl-btn small hidden" id="replayExitBtn">✕ Exit Replay</button>
+    </div>
+    <div class="replay-right hidden" id="recorderControls">
+      <input type="text" id="recNameInput" class="lg-select small" value="demo_session" aria-label="Recording session name" placeholder="session_name">
+      <button type="button" class="ctrl-btn small lg-stop-btn" id="recStartBtn">● Record</button>
+      <button type="button" class="ctrl-btn small" id="recStopBtn" disabled>■ Stop Rec</button>
+      <span class="pill" id="recStatusBadge">Rec: idle</span>
+    </div>
+  </section>
+
   <main class="dashboard-grid">
     <!-- Availability Strip -->
     <section class="panel availability-panel" aria-labelledby="availHeading">
@@ -131,6 +161,47 @@
         </div>
       </div>
       <div class="events-list" id="eventsContainer"></div>
+    </section>
+
+    <!-- Phase D9D Optional Safe Cluster Actions (Controller ONLY when ENABLE_SAFE_ACTIONS=true) -->
+    <section class="panel actions-panel hidden" id="actionsSection" aria-labelledby="actionsHeading">
+      <div class="panel-header">
+        <div class="loadgen-title-row">
+          <h2 id="actionsHeading">Safe Cluster Actions (Opt-In RBAC)</h2>
+          <span class="pill stale">NAMESPACE: default ONLY</span>
+        </div>
+        <span class="sub-note" id="actionsTokenStatus">Token: Enter Controller Token below or above</span>
+      </div>
+
+      <div class="actions-grid">
+        <div class="kv-box">
+          <div class="kv-k">Self-Healing Demo (Delete 1 Pod)</div>
+          <div class="actions-row">
+            <select id="actPodSelect" class="lg-select" aria-label="Select pod to delete"></select>
+            <button type="button" class="ctrl-btn small lg-stop-btn" id="actDeletePodBtn">Delete Pod</button>
+          </div>
+        </div>
+
+        <div class="kv-box">
+          <div class="kv-k">Manual Deployment Scale (1–5 Replicas)</div>
+          <div class="actions-row">
+            <input type="number" id="actScaleInput" class="lg-select" min="1" max="5" value="2" aria-label="Desired replicas">
+            <button type="button" class="ctrl-btn small" id="actScaleBtn">Scale Deployment</button>
+          </div>
+          <div class="lg-soft-note hidden" id="actHpaWarning">⚠ Active HPA detected: HPA will override manual scaling on its next cycle.</div>
+        </div>
+
+        <div class="kv-box">
+          <div class="kv-k">Rollout Operations</div>
+          <div class="actions-row">
+            <button type="button" class="ctrl-btn small" id="actRestartBtn">↻ Rollout Restart</button>
+            <button type="button" class="ctrl-btn small" id="actUndoBtn">↶ Rollout Undo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-form-status" id="actStatusMsg" role="status" aria-live="polite"></div>
+      <div class="actions-audit-list" id="actAuditList"></div>
     </section>
 
     <!-- Phase D9C Controller-Only Visual Load Tester -->
@@ -344,6 +415,23 @@
       <div class="lg-confirm-actions">
         <button type="button" class="ctrl-btn" id="lgConfirmCancelBtn">Cancel</button>
         <button type="button" class="ctrl-btn lg-start-btn" id="lgConfirmProceedBtn" autofocus>Confirm &amp; Start</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Safe Action Confirmation Dialog -->
+  <dialog id="actionsConfirmDialog" closedby="any" aria-labelledby="actConfirmTitle">
+    <div class="dialog-header">
+      <h1 id="actConfirmTitle" class="dialog-title">Confirm Cluster Action</h1>
+      <form method="dialog">
+        <button type="submit" class="ctrl-btn small" aria-label="Cancel">✕ Cancel</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <p id="actConfirmMessage" class="lg-confirm-msg"></p>
+      <div class="lg-confirm-actions">
+        <button type="button" class="ctrl-btn" id="actConfirmCancelBtn">Cancel</button>
+        <button type="button" class="ctrl-btn lg-stop-btn" id="actConfirmProceedBtn" autofocus>Execute Action</button>
       </div>
     </div>
   </dialog>

@@ -53,7 +53,10 @@ export function renderHeaderAndBanner() {
   const banner = document.getElementById("alertBanner");
   const bannerText = document.getElementById("alertBannerText");
 
-  if (appState.paused) {
+  if (appState.replayActive || snap?.mode === "replay") {
+    sseBadge.textContent = "REPLAY: offline";
+    sseBadge.className = "pill replay-pill";
+  } else if (appState.paused) {
     sseBadge.textContent = "SSE: PAUSED";
     sseBadge.className = "pill stale";
   } else if (appState.sseStatus === "connected") {
@@ -76,7 +79,7 @@ export function renderHeaderAndBanner() {
     return;
   }
 
-  const mode = (snap.mode || "controller").toUpperCase();
+  const mode = (appState.replayActive ? "replay" : (snap.mode || "controller")).toUpperCase();
   modeBadge.textContent = `MODE: ${mode}`;
   modeBadge.className = `pill mode-pill mode-${mode.toLowerCase()}`;
 
@@ -414,6 +417,7 @@ export function renderWorkloadPanel() {
 // ---------------------------------------------------------------------------
 function classifyEvent(ev) {
   const r = ev.reason || "";
+  if (ev.source === "dashboard action") return "action";
   if (ev.type === "Warning" || r === "Unhealthy" || r === "NodeNotReady" || r === "ServiceDown") return "warning";
   if (r === "ScalingReplicaSet" || r === "SuccessfulRescale") return "scaling";
   if (r === "Scheduled" || r === "Pulled" || r === "Started" || r === "Killing") return "scheduling";
@@ -446,9 +450,9 @@ export function renderEvents() {
     const evSec = Math.floor(Date.parse(ev.source_ts) / 1000) || Math.floor(ev.ts || 0);
     const isHl = appState.highlightedTs && Math.abs(appState.highlightedTs - evSec) <= 2;
 
-    const row = el("div", `event-row ${ev.type === "Warning" ? "Warning" : cls === "scaling" ? "Scaling" : ""} ${isHl ? "highlighted" : ""}`);
+    const row = el("div", `event-row ${ev.type === "Warning" ? "Warning" : cls === "scaling" ? "Scaling" : cls === "action" ? "Action" : ""} ${isHl ? "highlighted" : ""}`);
     row.appendChild(el("span", "sub-note", formatTime(ev.source_ts || ev.ts)));
-    row.appendChild(el("span", "", ev.reason || ev.type));
+    row.appendChild(el("span", "", ev.source === "dashboard action" ? `dashboard action: ${ev.reason || "Action"}` : (ev.reason || ev.type)));
     row.appendChild(el("span", "sub-note", ev.object_ref || "--"));
     row.appendChild(el("span", "", ev.message || ""));
 

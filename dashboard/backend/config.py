@@ -38,11 +38,16 @@ class Settings:
     loadgen_error_stop_window_sec: float = 10.0
     loadgen_runs_dir: str = ""
     loadgen_payloads_dir: str = ""
+    enable_safe_actions: bool = False
+    k8s_actions_token: str = ""
+    actions_audit_path: str = ""
+    viewer_rate_limit_rpm: int = 120
+    recordings_dir: str = ""
 
     @staticmethod
     def from_env() -> "Settings":
         mode = os.getenv("DASHBOARD_MODE", "controller").strip().lower()
-        if mode not in ("controller", "viewer"):
+        if mode not in ("controller", "viewer", "replay"):
             mode = "viewer"
 
         verify_raw = os.getenv("K8S_VERIFY_SSL", "false").strip()
@@ -65,6 +70,18 @@ class Settings:
         payloads_raw = os.getenv("LOADGEN_PAYLOADS_DIR", os.path.join(repo_root, "loadtest", "payloads"))
         payloads_dir = payloads_raw if os.path.isabs(payloads_raw) else os.path.join(repo_root, payloads_raw)
 
+        audit_raw = os.getenv("ACTIONS_AUDIT_PATH", os.path.join(repo_root, "results", "dashboard", "actions_audit.jsonl"))
+        audit_path = audit_raw if os.path.isabs(audit_raw) else os.path.join(repo_root, audit_raw)
+
+        rec_raw = os.getenv("RECORDINGS_DIR", os.path.join(repo_root, "demo_recordings"))
+        rec_dir = rec_raw if os.path.isabs(rec_raw) else os.path.join(repo_root, rec_raw)
+
+        enable_collectors = (
+            False
+            if mode == "replay"
+            else os.getenv("ENABLE_COLLECTORS", "true").lower() in ("true", "1", "yes")
+        )
+
         return Settings(
             mode=mode,
             k8s_api_url=os.getenv("K8S_API_URL", "https://10.13.130.137:6443").rstrip("/"),
@@ -80,7 +97,7 @@ class Settings:
             metrics_interval_sec=float(os.getenv("METRICS_POLL_INTERVAL_SEC", "15")),
             tf_serving_interval_sec=float(os.getenv("TF_SERVING_POLL_INTERVAL_SEC", "5")),
             probe_interval_sec=float(os.getenv("SYNTHETIC_PROBE_INTERVAL_SEC", "1")),
-            enable_collectors=os.getenv("ENABLE_COLLECTORS", "true").lower() in ("true", "1", "yes"),
+            enable_collectors=enable_collectors,
             dashboard_controller_token=os.getenv("DASHBOARD_CONTROLLER_TOKEN", "").strip(),
             loadgen_max_rps=float(os.getenv("LOADGEN_MAX_RPS", "250")),
             loadgen_max_users=int(os.getenv("LOADGEN_MAX_USERS", "32")),
@@ -90,4 +107,9 @@ class Settings:
             loadgen_error_stop_window_sec=float(os.getenv("LOADGEN_ERROR_STOP_WINDOW_SEC", "10")),
             loadgen_runs_dir=runs_dir,
             loadgen_payloads_dir=payloads_dir,
+            enable_safe_actions=os.getenv("ENABLE_SAFE_ACTIONS", "false").lower() in ("true", "1", "yes"),
+            k8s_actions_token=os.getenv("K8S_ACTIONS_TOKEN", "").strip(),
+            actions_audit_path=audit_path,
+            viewer_rate_limit_rpm=int(os.getenv("VIEWER_RATE_LIMIT_RPM", "120")),
+            recordings_dir=rec_dir,
         )

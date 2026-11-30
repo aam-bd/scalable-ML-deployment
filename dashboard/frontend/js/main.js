@@ -11,15 +11,19 @@ import {
 } from "./components.js";
 import { resizeAllCharts, updateAllCharts } from "./charts.js";
 import { renderLoadgen, resizeLoadgenCharts } from "./loadgen.js";
+import { renderActions } from "./actions.js";
+import { renderReplay } from "./replay.js";
 
 function renderAll() {
   renderHeaderAndBanner();
+  renderReplay();
   renderAvailability();
   renderNodes();
   renderPodMap();
   renderWorkloadPanel();
   updateAllCharts();
   renderEvents();
+  renderActions();
   renderLoadgen();
 }
 
@@ -78,7 +82,8 @@ function setupControls() {
     } else if (
       e.key === " " &&
       !document.getElementById("detailDialog")?.open &&
-      !document.getElementById("loadgenConfirmDialog")?.open
+      !document.getElementById("loadgenConfirmDialog")?.open &&
+      !document.getElementById("actionsConfirmDialog")?.open
     ) {
       e.preventDefault();
       togglePause();
@@ -124,6 +129,13 @@ async function init() {
     const resp = await fetch("/api/snapshot");
     if (resp.ok) {
       const snap = await resp.json();
+      if (snap.mode === "replay") {
+        appState.snapshot = snap;
+        appState.replayActive = true;
+        appState.sseStatus = "replay";
+        notify();
+        return;
+      }
       ingestLiveSnapshot(snap);
     }
   } catch (e) {
