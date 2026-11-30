@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Complete Zero-to-Hero Handbook — Scalable ML Deployment on K3s</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --elevated: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --code-bg: #090e1a;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --card: #f1f5f9;
+      --elevated: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --code-bg: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: clamp(15px, 1.05vw, 16px);
+      line-height: 1.6;
+      min-block-size: 100dvb;
+      overflow-x: clip;
+    }
+
+    /* Top Sticky Mobile-Friendly Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+    .topbar-title { font-size: 1rem; font-weight: 800; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover, .btn.active { border-color: var(--accent); background: var(--elevated); }
+    .menu-btn { display: none; }
+
+    /* Shell Grid: Sidebar + Content */
+    .shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      max-inline-size: 1380px;
+      margin-inline: auto;
+      gap: 24px;
+      padding: 18px 20px 60px;
+      inline-size: 100%;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 64px;
+      align-self: start;
+      max-block-size: calc(100dvh - 80px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .sidebar h2 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-block-end: 10px;
+    }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .nav-link {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--card);
+      color: var(--accent);
+    }
+
+    main { display: flex; flex-direction: column; gap: 26px; min-inline-size: 0; inline-size: 100%; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(14px, 2.5vw, 26px);
+      min-inline-size: 0;
+      inline-size: 100%;
+    }
+    .hero {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(168, 85, 247, 0.08));
+    }
+    h1 { font-size: clamp(1.45rem, 2.6vw, 2.1rem); line-height: 1.25; margin-block-end: 10px; }
+    h2 { font-size: clamp(1.2rem, 1.9vw, 1.5rem); margin-block-end: 12px; color: var(--accent); }
+    h3 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--text); }
+    p { margin-block-end: 10px; }
+    ul, ol { padding-inline-start: 20px; margin-block-end: 12px; }
+    li { margin-block-end: 6px; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--card);
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+      gap: 10px;
+      margin-block: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-val { font-family: var(--mono); font-size: 1.22rem; font-weight: 800; color: var(--green); }
+    .kpi-lbl { font-size: 0.78rem; color: var(--muted); }
+
+    .callout {
+      background: var(--card);
+      border-inline-start: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-block: 12px;
+    }
+    .callout.warn { border-inline-start-color: var(--amber); }
+    .callout.danger { border-inline-start-color: var(--red); }
+
+    /* Responsive Figures & Zoomable Gallery */
+    .figure-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-block: 14px;
+    }
+    .figure-wrap img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+    .figure-cap {
+      margin-block-start: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 14px;
+    }
+
+    /* Responsive Tables */
+    .table-scroll {
+      overflow-x: auto;
+      max-inline-size: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-block: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-inline-size: 460px; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--card); font-weight: 700; color: var(--accent); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Code Blocks with Copy Button */
+    .code-wrap { position: relative; margin-block: 10px; max-inline-size: 100%; min-inline-size: 0; }
+    pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      padding-inline-end: 78px;
+      overflow-x: auto;
+      max-inline-size: 100%;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: #38bdf8; }
+
+    /* Interactive Glossary */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 14px; align-items: center; }
+    .search-inp {
+      flex: 1 1 220px;
+      min-inline-size: 0;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+      gap: 12px;
+    }
+    .term-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .term-cat {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--elevated);
+      color: var(--accent);
+      margin-block-end: 6px;
+    }
+    .term-card h4 { font-size: 0.98rem; margin-block-end: 6px; }
+    .term-card p { font-size: 0.87rem; color: var(--muted); margin-block-end: 0; }
+    .term-card strong { color: var(--text); }
+
+    /* Interactive Simulators & UI Zone Explorer */
+    .sim-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-block: 12px;
+    }
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 12px;
+      margin-block-end: 14px;
+    }
+    .sim-controls > div { min-inline-size: 0; }
+    .sim-controls select { inline-size: 100%; max-inline-size: 100%; }
+    .sim-controls label { display: block; font-size: 0.82rem; font-weight: 700; margin-block-end: 4px; }
+    .sim-controls input[type="range"] { inline-size: 100%; accent-color: var(--accent); }
+    .sim-out {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+      gap: 10px;
+    }
+    .zone-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-block-end: 12px; }
+    .zone-detail {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    /* Native Lightbox Dialog */
+    dialog#imgLightbox {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0;
+      inline-size: min(1150px, 95dvw);
+      max-block-size: 92dvh;
+      margin: auto;
+    }
+    dialog#imgLightbox:modal { overscroll-behavior: contain; }
+    dialog#imgLightbox::backdrop { background: rgba(2, 6, 23, 0.84); overflow: hidden; overscroll-behavior: contain; }
+    .lb-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .lb-body { padding: 12px; overflow: auto; max-block-size: calc(92dvh - 54px); text-align: center; }
+    .lb-body img { max-inline-size: 100%; block-size: auto; border-radius: 6px; }
+
+    /* Mobile Responsive Breakpoint */
+    @media (max-width: 900px) {
+      .menu-btn { display: inline-flex; }
+      .shell { grid-template-columns: minmax(0, 1fr); padding: 12px 10px 48px; }
+      .sidebar {
+        display: none;
+        position: static;
+        max-block-size: none;
+      }
+      .sidebar.open { display: block; }
+      .topbar-title { font-size: 0.88rem; white-space: normal; }
+      table { min-inline-size: 460px; font-size: 0.82rem; }
+    }
+
+    /* Clean Print / PDF Styling */
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; font-size: 11pt; }
+      .topbar, .sidebar, .copy-btn, .filter-bar, .zone-tabs { display: none !important; }
+      .shell { display: block; padding: 0; max-inline-size: 100%; }
+      .card, .sim-box, .term-card { break-inside: avoid; background: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; margin-bottom: 14px; }
+      h2 { color: #0369a1 !important; }
+      pre { background: #0f172a !important; color: #f8fafc !important; white-space: pre-wrap; padding-inline-end: 14px; }
+      .figure-wrap img { max-height: 460px; object-fit: contain; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="btn menu-btn" id="mobileMenuBtn" aria-expanded="false">☰ Contents</button>
+      <div class="topbar-title">SICIP ML Cluster — Complete Beginner-to-Expert Handbook</div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn" id="themeBtn" title="Toggle Dark/Light Theme">🌗 Theme</button>
+      <button type="button" class="btn" id="printPdfBtn" title="Print or Save as PDF">🖨 Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebarNav" aria-label="Handbook Table of Contents">
+      <h2>Chapters &amp; Tools</h2>
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#ch1">1. What This Project Does</a></li>
+        <li><a class="nav-link" href="#ch2">2. Interactive Glossary (A–Z)</a></li>
+        <li><a class="nav-link" href="#ch-sim">★ Live Metric &amp; HPA Simulator</a></li>
+        <li><a class="nav-link" href="#ch3">3. Architecture &amp; 5-VM Topology</a></li>
+        <li><a class="nav-link" href="#ch4">4. Both Frontends Explained</a></li>
+        <li><a class="nav-link" href="#ch5">5. Benchmark Results &amp; Charts</a></li>
+        <li><a class="nav-link" href="#ch6">6. Repository File Map</a></li>
+        <li><a class="nav-link" href="#ch7">7. How to Run Everything</a></li>
+        <li><a class="nav-link" href="#ch8">8. Customization &amp; Tweaking</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <!-- Chapter 1 -->
+      <section class="card hero" id="ch1">
+        <h1>1. What This Project Does (Big Picture)</h1>
+        <p>Suppose you built an AI image classifier (<strong>MobileNetV2</strong>, 2.27M parameters, <strong>92.50% test accuracy</strong>) that classifies a photo into 6 outdoor scenes: <code>buildings</code>, <code>forest</code>, <code>glacier</code>, <code>mountain</code>, <code>sea</code>, or <code>street</code>.</p>
+        <p>Running it once on a laptop is easy. Serving it reliably to dozens or hundreds of real users simultaneously — with fast tail response times, automatic scaling during traffic surges, zero dropped requests during updates, secure internet access, and a live monitoring cockpit — is <strong>Production ML Infrastructure Engineering</strong>.</p>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val">281.79 RPS</div><div class="kpi-lbl">Peak SLO throughput (4 pods, p95=97.0 ms)</div></div>
+          <div class="kpi"><div class="kpi-val">627,267</div><div class="kpi-lbl">Dynamic HPA requests with 0 errors</div></div>
+          <div class="kpi"><div class="kpi-val">192,078</div><div class="kpi-lbl">Zero-downtime rollout/rollback reqs (0 errors)</div></div>
+          <div class="kpi"><div class="kpi-val">27.98x</div><div class="kpi-lbl">Smaller wire size via JPEG serving_default</div></div>
+          <div class="kpi"><div class="kpi-val">2.7 s</div><div class="kpi-lbl">Mean pod cold-start to Ready</div></div>
+          <div class="kpi"><div class="kpi-val">24 / 24</div><div class="kpi-lbl">Edge gateway &amp; tunnel security checks passed</div></div>
+        </div>
+
+        <div class="callout">
+          <strong>Zero-Background Promise:</strong> You do not need to know Kubernetes, Proxmox, TensorFlow Serving, or web development before reading this guide. Click any diagram or screenshot below to open it full-size, search any term in Chapter 2, or test the interactive formulas directly.
+        </div>
+      </section>
+
+      <!-- Chapter 2: Interactive Glossary -->
+      <section class="card" id="ch2">
+        <h2>2. Complete A-to-Z Technical Glossary</h2>
+        <p>Filter by category or type any keyword (like <code>p95</code>, <code>pinning</code>, <code>HPA</code>, <code>SSE</code>, <code>softmax</code>, or <code>K3s</code>):</p>
+
+        <div class="filter-bar">
+          <label for="glossarySearch" class="sr-only" style="position:absolute;left:-9999px;">Search glossary</label>
+          <input type="search" id="glossarySearch" class="search-inp" placeholder="Search terms (e.g., p99, HPA, K3s, probe, Keep-Alive)...">
+          <button type="button" class="btn active" data-cat="all">All</button>
+          <button type="button" class="btn" data-cat="ml">ML &amp; Serving</button>
+          <button type="button" class="btn" data-cat="k8s">Kubernetes &amp; VMs</button>
+          <button type="button" class="btn" data-cat="perf">Perf &amp; Load</button>
+          <button type="button" class="btn" data-cat="web">Web &amp; Security</button>
+        </div>
+
+        <div class="glossary-grid" id="glossaryGrid"></div>
+      </section>
+
+      <!-- Interactive Tail Latency & HPA Simulator -->
+      <section class="card" id="ch-sim">
+        <h2>Interactive Simulator: Payload Size, Tail Latency &amp; HPA Scale-Out</h2>
+        <p>Move the sliders to see how the project's real Kubernetes HPA math and payload formats behave in practice:</p>
+        <div class="sim-box">
+          <div class="sim-controls">
+            <div>
+              <label for="simCurReps">Current Replicas: <span id="simCurRepsVal">1</span></label>
+              <input type="range" id="simCurReps" min="1" max="5" step="1" value="1">
+            </div>
+            <div>
+              <label for="simCpuPct">Observed Pod CPU % (vs 500m req): <span id="simCpuPctVal">199</span>%</label>
+              <input type="range" id="simCpuPct" min="5" max="240" step="1" value="199">
+            </div>
+            <div>
+              <label for="simSig">TensorFlow Signature</label>
+              <select id="simSig" class="search-inp" style="padding:6px 10px;">
+                <option value="default" selected>serving_default (Base64 JPEG — 19.25 KB)</option>
+                <option value="tensor">serving_tensor (Float32 Array — 538.70 KB)</option>
+              </select>
+            </div>
+          </div>
+          <div class="sim-out">
+            <div class="kpi"><div class="kpi-val" id="simDesiredOut">4 pods</div><div class="kpi-lbl">HPA Desired: ceil(cur * cpu% / 50%) clamped [1..5]</div></div>
+            <div class="kpi"><div class="kpi-val" id="simCeilingOut">~93 RPS / pod</div><div class="kpi-lbl">1-Replica D4 SLO Ceiling</div></div>
+            <div class="kpi"><div class="kpi-val" id="simWireOut">19.25 KB</div><div class="kpi-lbl">Mean Request JSON Payload Size</div></div>
+            <div class="kpi"><div class="kpi-val" id="simP50Out">9.0 ms</div><div class="kpi-lbl">1-User Low-Load p50 Latency</div></div>
+          </div>
+        </div>
+
+        <div class="figure-wrap">
+          <img src="assets/02_serving_signatures.svg" alt="Comparison of serving_default Base64 JPEG vs serving_tensor float32 array">
+          <div class="figure-cap">Figure 2.1 — Why sending compressed JPEG to C++ TensorFlow ops outperforms client-decoded float arrays by 27.98x payload size and +41% sustainable throughput. (Click to zoom)</div>
+        </div>
+      </section>
+
+      <!-- Chapter 3: Architecture -->
+      <section class="card" id="ch3">
+        <h2>3. System Architecture &amp; 5-VM Proxmox Topology</h2>
+        <p>Everything runs inside one physical Proxmox VE server (AMD Ryzen 7 5700X, 32 GB RAM) divided into 5 clean Linux VMs (memory ballooning = <code>0</code> and swap = <code>0</code> so Linux never quietly swaps neural-net weights to disk), plus the operator's Windows 11 laptop over 1 Gbps LAN:</p>
+
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Node Name</th><th>VM ID</th><th>LAN IP</th><th>vCPU / RAM</th><th>What Runs Here</th></tr></thead>
+            <tbody>
+              <tr><td><code>k3s-worker-1</code></td><td>101</td><td><code>10.13.130.179</code></td><td>3 vCPU / 4 GB</td><td>TF Serving containers (inference pods)</td></tr>
+              <tr><td><code>k3s-worker-2</code></td><td>102</td><td><code>10.13.130.178</code></td><td>3 vCPU / 4 GB</td><td>TF Serving containers (inference pods)</td></tr>
+              <tr><td><code>k3s-worker-3</code></td><td>103</td><td><code>10.13.130.177</code></td><td>3 vCPU / 4 GB</td><td>TF Serving containers (inference pods)</td></tr>
+              <tr><td><code>k3s-server</code></td><td>104</td><td><code>10.13.130.137</code></td><td>2 vCPU / 3 GB</td><td>K3s Control Plane (<code>:6443</code>), HPA, <code>metrics-server</code>, NodePort <code>:30501</code></td></tr>
+              <tr><td><code>ops</code></td><td>105</td><td><code>10.13.130.175</code></td><td>2 vCPU / 2 GB</td><td>Private Registry (<code>:5000</code>), Public Demo Gateway (<code>:8000</code>), <code>cloudflared</code></td></tr>
+              <tr><td>Laptop</td><td>Host</td><td><code>10.13.130.140</code></td><td>Intel Core i5</td><td>Dashboard (<code>controller</code> / <code>replay</code>), Locust, <code>kubectl</code> CLI</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="figure-wrap">
+          <img src="assets/01_full_system_map.svg" alt="Full End-to-End Project System Map">
+          <div class="figure-cap">Figure 3.1 — End-to-end architecture connecting Public Internet, Cloudflare Quick Tunnel, Ops VM, K3s VMs, and the Operator Dashboard.</div>
+        </div>
+
+        <div class="two-col">
+          <div class="figure-wrap">
+            <img src="assets/03_k8s_anatomy_and_hpa.svg" alt="Kubernetes Pod Cold-Start and HPA Loop">
+            <div class="figure-cap">Figure 3.2 — Pod cold-start breakdown (2.7 s) and HPA scaling decision loop.</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="../results/raw/host_cpu/e3_tier2_tensor_cpu.png" alt="Proxmox Hypervisor Host CPU Graph">
+            <div class="figure-cap">Figure 3.3 — Real Proxmox VE hypervisor CPU evidence captured during D4 saturation testing.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chapter 4: Both Frontends Explained -->
+      <section class="card" id="ch4">
+        <h2>4. Both Frontends Explained Button-by-Button</h2>
+        <p>This repository contains <strong>two completely separate frontends</strong> for security and clarity. Click any zone tab below to learn every control, what option means what, and where its code lives:</p>
+
+        <div class="figure-wrap">
+          <img src="assets/04_dashboard_ui_annotated.svg" alt="Annotated Map of Dashboard Frontend UI Zones">
+          <div class="figure-cap">Figure 4.1 — All 10 visual zones of the custom Dashboard Frontend (<code>dashboard/frontend/index.html</code>).</div>
+        </div>
+
+        <div class="zone-tabs" id="zoneTabs" role="tablist" aria-label="Frontend Zone Explorer"></div>
+        <div class="zone-detail" id="zoneDetail"></div>
+
+        <h3>Visual Comparison Across All 3 Dashboard Modes &amp; Outage Honesty</h3>
+        <div class="two-col">
+          <div class="figure-wrap">
+            <img src="../results/dashboard/screenshots/08_loadgen_hpa_full.png" alt="Controller Mode Running Live HPA Spike">
+            <div class="figure-cap">Controller Mode: Live <code>DEMO LOAD</code> spike driving HPA 1 -&gt; 4 pods + synchronized charts.</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="../results/dashboard/screenshots/09_viewer_no_loadgen.png" alt="Viewer Mode Masked IPs and No Controls">
+            <div class="figure-cap">Viewer Mode: All load-test/action controls removed (404), IPs masked as <code>10.13.xxx.xxx</code>.</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="../results/dashboard/screenshots/10_replay_offline.png" alt="Offline Replay Mode Player">
+            <div class="figure-cap">Replay Mode: Replays saved <code>.jsonl</code> recordings completely offline (0 cluster connections).</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="../results/dashboard/screenshots/05_backend_disconnected.png" alt="Backend Disconnected Honest Null Chart Gaps">
+            <div class="figure-cap">Outage Honesty: <code>spanGaps: false</code> leaves true blank gaps instead of fake straight lines.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chapter 5: Empirical Findings & Charts -->
+      <section class="card" id="ch5">
+        <h2>5. Guided Tour of Experimental Findings &amp; Charts (D1–D9D)</h2>
+        <ul>
+          <li><strong>CPU Limit &amp; Saturation Knee (D4):</strong> Raising per-pod limits from <code>250m/500m</code> (Tier 1) to <code>500m/1000m</code> (Tier 2) more than doubled 1-pod sustainable throughput (<code>43.01</code> -&gt; <code>93.04 RPS</code>). Four replicas reached <strong><code>281.79 RPS</code></strong> at <code>p95 = 97.0 ms</code> (<code>75.7%</code> scaling efficiency due to 4 pods sharing 3 worker VMs on 1 CPU socket).</li>
+          <li><strong>Payload Overhead (D4):</strong> <code>serving_default</code> (JPEG) beats <code>serving_tensor</code> (JSON float array) by <code>+41%</code> RPS because parsing 76,800 text floats per image saturates CPU.</li>
+          <li><strong>HPA Elasticity &amp; L4 Pinning (D5):</strong> <code>627,267</code> requests served with <code>0.000%</code> errors; HPA decided in <code>3.7 s</code> and recovered under <code>100 ms</code> SLO in <code>11.0 s</code>. Persistent keep-alive HTTP sockets stayed pinned by L4 iptables during cooldown until traffic stopped.</li>
+          <li><strong>Zero-Downtime Rolling Upgrades &amp; Quarantine (D6):</strong> <code>192,078</code> requests served with <code>0</code> errors across <code>v1-&gt;v2-&gt;v1</code>; deliberately broken <code>v3</code> failed the JSON <code>"AVAILABLE"</code> readiness probe (<code>0/1 Ready</code>, <strong>0 requests touched it</strong>).</li>
+          <li><strong>Drain Failover &amp; Live <code>DEMO LOAD</code> Spike (D9C/D9D):</strong> Live <code>DEMO LOAD</code> spike (<code>15-&gt;90 RPS</code>) scaled <code>1-&gt;4</code> pods and dropped <code>p99</code> from <code>696 -&gt; 109 ms</code>; live <code>kubectl drain k3s-worker-3</code> evicted &amp; restored <code>3/3 Ready</code> in <code>32.8 s</code> with <code>100%</code> probe uptime.</li>
+        </ul>
+        <div class="two-col">
+          <div class="figure-wrap">
+            <img src="../results/charts/d4_throughput_latency_scaling.png" alt="D4 Throughput vs Latency Scaling">
+            <div class="figure-cap">Phase D4: Throughput &amp; p95 latency curves across 1, 2, and 4 replicas.</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="../results/charts/d4_payload_comparison.png" alt="D4 Payload Comparison">
+            <div class="figure-cap">Phase D4: <code>serving_default</code> JPEG vs <code>serving_tensor</code> raw floats.</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="../results/charts/d5_hpa_elasticity_timeline.png" alt="D5 HPA Elasticity Timeline">
+            <div class="figure-cap">Phase D5: Dynamic HPA 1 -&gt; 5 replica scale-out and latency recovery.</div>
+          </div>
+          <div class="figure-wrap">
+            <img src="../results/charts/d6_rolling_update_timeline.png" alt="D6 Rolling Update Timeline">
+            <div class="figure-cap">Phase D6: Zero-downtime rolling update, rollback, and broken <code>v3</code> quarantine.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chapter 6: File Map -->
+      <section class="card" id="ch6">
+        <h2>6. Repository Map &amp; How Data Flows Through Code</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Folder / File</th><th>What Lives Inside &amp; Why</th></tr></thead>
+            <tbody>
+              <tr><td><code>serving/</code></td><td><code>export_serving_model.py</code> (creates dual SavedModel signatures), <code>Dockerfile</code>, <code>monitoring.config</code></td></tr>
+              <tr><td><code>k8s/base/</code> &amp; <code>overlays/</code></td><td>Base manifests (<code>readinessProbe</code>, <code>preStop</code>, <code>NodePort :30501</code>) + overlays (<code>tier1</code>, <code>tier2</code>, <code>tier3-hpa</code>, <code>rollout</code>, <code>demo-failover</code>)</td></tr>
+              <tr><td><code>k8s/dashboard-rbac/</code></td><td><code>readonly-role.yaml</code> (<code>dashboard-reader</code> SA) + opt-in <code>actions-role.yaml</code> (<code>dashboard-operator</code> SA)</td></tr>
+              <tr><td><code>demo/gateway/main.py</code></td><td>Public FastAPI image upload site + Pillow check + rate limiter (exposed via Cloudflare Quick Tunnel)</td></tr>
+              <tr><td><code>loadtest/</code></td><td>Headless Locust suite (<code>locustfile.py</code>, 60 images in <code>payloads/</code>, D4/D5/D6 automation runners)</td></tr>
+              <tr><td><code>dashboard/backend/</code></td><td><code>app.py</code>, <code>config.py</code>, <code>auth.py</code>, <code>store.py</code> (SQLite WAL), <code>actions.py</code>, <code>replay.py</code>, <code>collectors/</code>, <code>loadgen/</code>, <code>tests/</code> (15 tests)</td></tr>
+              <tr><td><code>dashboard/frontend/</code></td><td>Offline-first UI: <code>index.html</code>, <code>dashboard.css</code>, vendored <code>uPlot</code>, ES modules (<code>state</code>, <code>charts</code>, <code>components</code>, <code>loadgen</code>, <code>actions</code>, <code>replay</code>, <code>main</code>)</td></tr>
+              <tr><td><code>demo_recordings/</code></td><td>4 offline <code>.jsonl</code> sessions (<code>01_hpa_spike</code>, <code>02_rolling_update_rollback</code>, <code>03_pod_deletion_self_heal</code>, <code>04_failover_demo</code>)</td></tr>
+              <tr><td><code>results/</code> &amp; <code>analysis/</code></td><td>Immutable <code>raw/</code> data, regenerated <code>tables/</code> &amp; <code>charts/</code> via <code>make_charts.py</code>, plus <code>dashboard/</code> security &amp; validation reports</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Chapter 7: How to Run -->
+      <section class="card" id="ch7">
+        <h2>7. Step-by-Step: How to Run Everything</h2>
+        <p>Run all PowerShell commands from <code>e:\SICIP\deployment</code>:</p>
+
+        <h3>A. Offline Replay Mode (Works Anywhere — Zero Cluster Needed!)</h3>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" data-copy>Copy</button>
+          <pre>$env:DASHBOARD_MODE = "replay"
+$env:ENABLE_COLLECTORS = "false"
+$env:PYTHONPATH = "e:\SICIP\deployment"
+.venv\Scripts\python.exe -m uvicorn dashboard.backend.app:app --host 127.0.0.1 --port 8082</pre>
+        </div>
+        <p>Open <code>http://127.0.0.1:8082</code>, pick any session in the purple <strong>REPLAY</strong> bar, and press <strong>Play</strong> (or speed <code>2x</code> / <code>5x</code>).</p>
+
+        <h3>B. Live Controller Dashboard + Visual Load Tester</h3>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" data-copy>Copy</button>
+          <pre>$env:DASHBOARD_MODE = "controller"
+$env:PYTHONPATH = "e:\SICIP\deployment"
+.venv\Scripts\python.exe -m uvicorn dashboard.backend.app:app --host 127.0.0.1 --port 8080</pre>
+        </div>
+        <p>Open <code>http://127.0.0.1:8080</code>. Copy your controller token to clipboard without printing it:</p>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" data-copy>Copy</button>
+          <pre>(Get-Content dashboard\.env | Select-String '^DASHBOARD_CONTROLLER_TOKEN=').Line.Split('=',2)[1].Trim() | Set-Clipboard</pre>
+        </div>
+
+        <h3>C. Enable Opt-In Safe Actions + HPA Demo (Optional Live Presentation)</h3>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" data-copy>Copy</button>
+          <pre>kubectl apply -f k8s/overlays/tier3-hpa/hpa.yaml
+$env:ENABLE_SAFE_ACTIONS = "true"
+$env:K8S_ACTIONS_TOKEN = kubectl create token dashboard-operator -n default --duration=2h
+$env:DASHBOARD_MODE = "controller"
+$env:PYTHONPATH = "e:\SICIP\deployment"
+.venv\Scripts\python.exe -m uvicorn dashboard.backend.app:app --host 127.0.0.1 --port 8080</pre>
+        </div>
+
+        <h3>D. Read-Only Viewer Mode &amp; Automated Verification Suite</h3>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" data-copy>Copy</button>
+          <pre>.venv\Scripts\python.exe -m pytest dashboard/backend/tests -v
+.venv\Scripts\python.exe dashboard/backend/tests/verify_viewer_security.py
+cd dashboard; docker compose --profile viewer up -d --build</pre>
+        </div>
+      </section>
+
+      <!-- Chapter 8: Tweaking Cookbook -->
+      <section class="card" id="ch8">
+        <h2>8. Safe Customization &amp; Tweaking Cookbook</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>What to Change</th><th>Exact File &amp; Setting</th><th>How to Apply &amp; Warning</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Load Tester Max RPS / Confirm Threshold</strong></td><td><code>dashboard/.env</code> (<code>LOADGEN_MAX_RPS</code>, <code>LOADGEN_CONFIRM_RPS</code>, <code>LOADGEN_MAX_DURATION_SEC</code>)</td><td>Restart <code>uvicorn</code>. Keep below D4 <code>281.79 RPS</code> 4-replica cluster ceiling.</td></tr>
+              <tr><td><strong>Pod CPU / RAM or Replica Count</strong></td><td><code>k8s/overlays/tier2-static/deployment.yaml</code></td><td>Run <code>kubectl apply -k k8s/overlays/tier2-static</code>.</td></tr>
+              <tr><td><strong>HPA Target CPU% / Min–Max Pods</strong></td><td><code>k8s/overlays/tier3-hpa/hpa.yaml</code></td><td>Edit <code>averageUtilization</code> or <code>maxReplicas</code> -> <code>kubectl apply -f ...</code>.</td></tr>
+              <tr><td><strong>Failover Eviction Speed</strong></td><td><code>k8s/overlays/demo-failover/deployment.yaml</code> (<code>tolerationSeconds: 30</code>)</td><td>Default K8s wait is <code>300 s</code>; lower values speed up live VM-loss demos.</td></tr>
+              <tr><td><strong>Ghost Trail Duration (45 s)</strong></td><td><code>GHOST_TTL_MS</code> in <code>dashboard/frontend/js/state.js</code></td><td>Save &amp; hard-refresh browser (<code>Ctrl+F5</code>).</td></tr>
+              <tr><td><strong>Viewer Rate Limit (120 RPM)</strong></td><td><code>VIEWER_RATE_LIMIT_RPM</code> in <code>dashboard/.env</code> / <code>docker-compose.yml</code></td><td>Restart viewer backend/container.</td></tr>
+              <tr><td><strong>Public Gateway Upload Size / Rate</strong></td><td><code>MAX_FILE_SIZE_BYTES</code> / <code>RATE_LIMIT_MAX_REQUESTS</code> in <code>demo/gateway/main.py</code></td><td>Rebuild Docker Compose stack on <code>ops</code> VM (<code>10.13.130.175</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout danger">
+          <strong>3 Things You Should NEVER Break:</strong>
+          (1) Never modify <code>results/raw/</code> (ground-truth benchmark data);
+          (2) Never remove <code>spanGaps: false</code> in <code>charts.js</code> or <code>DEMO LOAD</code> / uncalibrated softmax disclaimers;
+          (3) Never commit <code>dashboard/.env</code>, <code>.k3s-ca.pem</code>, or expose <code>controller</code> mode publicly.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Native <dialog> Lightbox for Diagrams & Screenshots -->
+  <dialog id="imgLightbox" closedby="any" aria-labelledby="lbTitle">
+    <div class="lb-head">
+      <strong id="lbTitle">Diagram Preview</strong>
+      <form method="dialog"><button type="submit" class="btn" autofocus>✕ Close</button></form>
+    </div>
+    <div class="lb-body">
+      <img id="lbImg" src="" alt="">
+      <p id="lbCap" style="margin-top:10px;color:var(--muted);font-size:0.88rem;"></p>
+    </div>
+  </dialog>
+
+  <script>
+    // 1. Complete Beginner-Friendly Glossary Data
+    const TERMS = [
+      { cat: "ml", title: "TensorFlow Serving (TF Serving)", body: "A compiled C++ inference server (v2.18.0) built to execute SavedModels concurrently without Python's GIL bottleneck." },
+      { cat: "ml", title: "SavedModel & Signatures (serving_default vs serving_tensor)", body: "Portable model bundle exporting two doors: <strong>serving_default</strong> accepts 19.25 KB base64 JPEG (decoded in C++); <strong>serving_tensor</strong> expects 538.70 KB raw float32 JSON arrays (-29.1% slower)." },
+      { cat: "ml", title: "Softmax Score vs Calibration", body: "Model scores sum to 1.0 (e.g. 99.7%), but neural-net softmax outputs are uncalibrated confidence — NOT true statistical certainty on unfamiliar photos." },
+      { cat: "ml", title: "Pod Cold Start (2.7 s)", body: "Time to launch one new inference pod: Scheduling (~0.0 s) + Container Init (~0.5 s) + SavedModel RAM load & probe (~2.1 s)." },
+      { cat: "k8s", title: "Proxmox VE Hypervisor", body: "Virtualization host running on one Ryzen 7 5700X PC, partitioning hardware into 5 isolated Linux VMs (101–105) with swap=0 and balloon=0." },
+      { cat: "k8s", title: "Kubernetes (K8s) & K3s", body: "Container orchestrator automating deployment, scaling, and healing. <strong>K3s</strong> is a lightweight production distribution (v1.31.2+k3s1) ideal for edge/lab VMs." },
+      { cat: "k8s", title: "Node, Pod, Deployment & ReplicaSet", body: "<strong>Node</strong> = VM machine; <strong>Pod</strong> = wrapper around one TF container; <strong>Deployment</strong> declares desired replicas (e.g., 3); <strong>ReplicaSet</strong> keeps that exact pod count alive." },
+      { cat: "k8s", title: "Service, NodePort (:30501) & kube-proxy", body: "A stable cluster-wide IP/port (:30501) forwarding requests via Linux iptables (L4) across all currently <strong>Ready</strong> pods." },
+      { cat: "k8s", title: "L4 Connection Pinning", body: "Because kube-proxy routes at TCP connection level, HTTP Keep-Alive sockets stay stuck to one pod until closed — observed in Phase D5 cooldown & D9C pod delta bars." },
+      { cat: "k8s", title: "Millicores (m), requests vs limits", body: "<code>1000m = 1 vCPU</code>. <strong>requests</strong> (500m / 384Mi) reserves space on a node; <strong>limits</strong> (1000m / 768Mi) throttles CPU or OOM-kills runaway RAM." },
+      { cat: "k8s", title: "Readiness Probe (\"AVAILABLE\") vs preStop", body: "TF Serving returns HTTP 200 while still <code>LOADING</code> weights. Our readiness probe checks JSON for <code>\"state\": \"AVAILABLE\"</code>, quarantining broken v3 at 0 requests. <code>preStop: sleep 5/10</code> drains sockets cleanly before kill." },
+      { cat: "k8s", title: "HPA (Horizontal Pod Autoscaler)", body: "Controller polling CPU every ~15s via <code>metrics-server</code> and calculating <code>ceil(cur * cpu% / 50%)</code> to scale 1–5 pods dynamically." },
+      { cat: "k8s", title: "Rolling Update, Undo & Demo Failover", body: "<code>maxSurge: 1, maxUnavailable: 0</code> guarantees 0 downtime. <code>demo-failover</code> sets <code>tolerationSeconds: 30</code> (vs 300s default) so failed-node pods reschedule in ~70s." },
+      { cat: "k8s", title: "RBAC (dashboard-reader vs dashboard-operator)", body: "Least-privilege security: <code>dashboard-reader</code> has read-only access; <code>dashboard-operator</code> (<code>actions-role.yaml</code>) is strictly opt-in and off by default." },
+      { cat: "perf", title: "RPS (Requests Per Second) & Latency SLO", body: "RPS measures throughput capacity. Our project defines sustainable capacity as max RPS while maintaining <strong>p95 &lt;= 100 ms</strong> and 0% failures." },
+      { cat: "perf", title: "Percentiles: p50, p95, p99", body: "Sort 100 response times fast-to-slow: <strong>p50</strong> is median (50th), <strong>p95</strong> covers 95% of users (our SLO), and <strong>p99</strong> exposes worst 1% queuing spikes." },
+      { cat: "perf", title: "Open-Loop vs Closed-Loop Testing", body: "<strong>Closed-loop</strong> spawns N users waiting on replies (<code>Locust</code>); <strong>Open-loop</strong> sends on a fixed RPS clock even if servers lag, revealing true tail-latency breakdown." },
+      { cat: "perf", title: "Auto-Stop Fuse & Event-Loop Lag", body: "Dashboard LoadGen aborts automatically if rolling errors exceed <code>20% for 10 s</code> and tracks asyncio lag/CPU so laptop bottlenecks are flagged (<code>SATURATED</code>)." },
+      { cat: "web", title: "FastAPI + SSE (/api/stream) + SQLite WAL", body: "Backend collects metrics, stores 24h rollups in SQLite (downsampled to 60s past 1h), and pushes live JSON frames every 1.0 s over Server-Sent Events." },
+      { cat: "web", title: "uPlot & spanGaps: false", body: "Offline canvas charting library configured never to fake straight lines across missing/disconnected intervals — gaps mean real outages." },
+      { cat: "web", title: "Cloudflare Quick Tunnel & Edge Rate Limiting", body: "Outbound encrypted tunnel from <code>ops</code> VM exposing ONLY <code>demo-gateway</code> (5 MB max, Pillow check, 30 RPM rate limit -> HTTP 429) with 0 open router ports." },
+      { cat: "web", title: "Viewer IP Masking & Controller Auth", body: "<code>viewer</code> mode removes write routes (404), masks <code>10.13.x.y</code> -> <code>10.13.xxx.xxx</code> everywhere, limits 120 RPM, and keeps <code>DASHBOARD_CONTROLLER_TOKEN</code> untracked in <code>.env</code>." }
+    ];
+
+    const grid = document.getElementById("glossaryGrid");
+    let activeCat = "all";
+    function renderGlossary() {
+      const q = (document.getElementById("glossarySearch")?.value || "").toLowerCase().trim();
+      grid.textContent = "";
+      for (const item of TERMS) {
+        if (activeCat !== "all" && item.cat !== activeCat) continue;
+        if (q && !(item.title + " " + item.body).toLowerCase().includes(q)) continue;
+        const card = document.createElement("article");
+        card.className = "term-card";
+        const cat = document.createElement("span");
+        cat.className = "term-cat";
+        cat.textContent = item.cat;
+        const h4 = document.createElement("h4");
+        h4.textContent = item.title;
+        const p = document.createElement("p");
+        p.innerHTML = item.body;
+        card.append(cat, h4, p);
+        grid.appendChild(card);
+      }
+      if (!grid.children.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "No matching glossary terms found.";
+        grid.appendChild(empty);
+      }
+    }
+    document.getElementById("glossarySearch")?.addEventListener("input", renderGlossary);
+    document.querySelectorAll("[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-cat]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.getAttribute("data-cat");
+        renderGlossary();
+      });
+    });
+    renderGlossary();
+
+    // 2. Interactive Metric & HPA Simulator
+    function updateSim() {
+      const cur = Number(document.getElementById("simCurReps").value);
+      const cpu = Number(document.getElementById("simCpuPct").value);
+      const sig = document.getElementById("simSig").value;
+      document.getElementById("simCurRepsVal").textContent = String(cur);
+      document.getElementById("simCpuPctVal").textContent = String(cpu);
+      const desired = Math.max(1, Math.min(5, Math.ceil((cur * cpu) / 50.0)));
+      document.getElementById("simDesiredOut").textContent = `${desired} pod${desired > 1 ? "s" : ""}`;
+      document.getElementById("simCeilingOut").textContent = sig === "default" ? "93.04 RPS / pod" : "65.98 RPS / pod";
+      document.getElementById("simWireOut").textContent = sig === "default" ? "19.25 KB" : "538.70 KB (27.98x)";
+      document.getElementById("simP50Out").textContent = sig === "default" ? "9.0 ms" : "27.0 ms";
+    }
+    ["simCurReps", "simCpuPct", "simSig"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("input", updateSim);
+      document.getElementById(id)?.addEventListener("change", updateSim);
+    });
+    updateSim();
+
+    // 3. Interactive Frontend Zone Explorer
+    const ZONES = [
+      { id: "gw", label: "Public Gateway (trycloudflare)", file: "demo/gateway/main.py", desc: "Separate public web app accepting user photo uploads (<=5 MB), checking valid image bytes with Pillow, enforcing 30 req/min rate limit (HTTP 429), and returning top scene + all 6 softmax scores with an uncalibrated confidence disclaimer. Exposes zero cluster IPs or K8s details." },
+      { id: "z1", label: "[1] Top Header & Honesty Strip", file: "dashboard/frontend/js/components.js", desc: "Displays active security mode (CONTROLLER / VIEWER / REPLAY), live SSE status, real collector cadences (k8s_watch real-time vs ~15-20s metrics_server vs 5s tf_serving vs 1s probe), Time Window buttons (5m/15m/1h/Session), Pause (Space), and Projector Mode (P key)." },
+      { id: "z2", label: "[2] Replay & Recorder Bar", file: "dashboard/frontend/js/replay.js + backend/replay.py", desc: "Hidden in viewer mode. Lets you pick recorded .jsonl sessions (01_hpa_spike, 02_rolling_update_rollback, 03_pod_deletion_self_heal, 04_failover_demo) or load local .jsonl files, Play/Pause, scrub timeline, and adjust speed (0.5x–5x) completely offline. In controller mode, includes Start/Stop Record buttons." },
+      { id: "z3", label: "[3] Availability Strips", file: "dashboard/frontend/js/components.js", desc: "Shows 1-second uptime history blocks for the NodePort Inference Probe (:30501) and all 4 cluster nodes. Immediately confirms 100.0% service availability during rolling updates or node drains." },
+      { id: "z4", label: "[4] Nodes & [5] Pod Map + Ghost Trail", file: "dashboard/frontend/js/components.js + allocation.py", desc: "Node cards show dual Used / Requested / Allocatable CPU & RAM bars. Pod Map groups pods per node with icon+color state badges (Ready, Running, Creating, Pending, Term, Fail) plus a 45-second Ghost Trail whenever a pod vanishes or migrates. Clicking any tile opens a <dialog> inspector." },
+      { id: "z6", label: "[6] Workload, HPA & Rollout", file: "dashboard/frontend/js/components.js", desc: "Shows Deployment Desired/Current/Ready/Updated counts, live HPA v2 CPU% bar vs the red 50% target marker, last scale event, and Old vs New ReplicaSet tag progress during v1->v2 updates." },
+      { id: "z7", label: "[7] Synced Charts & [8] Events", file: "dashboard/frontend/js/charts.js + state.js", desc: "Six synchronized uPlot graphs (Node CPU%, Node Mem%, Pod CPU, Replicas Step with vertical event markers, Probe Latency, Pod TF RPS) with spanGaps: false so outages break honestly. Clicking any row in the filterable Event Timeline highlights its exact timestamp across all 6 charts." },
+      { id: "z9", label: "[9] Opt-In Safe Cluster Actions", file: "dashboard/frontend/js/actions.js + backend/actions.py", desc: "Disabled by default (404 unless ENABLE_SAFE_ACTIONS=true in controller mode). Requires Controller Token + confirmation <dialog> + separate dashboard-operator RBAC Role: Delete 1 Pod, Manual Scale [1..5] (with HPA warning), Rollout Restart, Rollout Undo, logged to actions_audit.jsonl." },
+      { id: "z10", label: "[10] Visual Load Tester (DEMO LOAD)", file: "dashboard/frontend/js/loadgen.js + backend/loadgen/", desc: "Controller-only synthetic generator: Open-Loop (RPS) vs Closed-Loop (N users + think time), 6 shapes (constant, ramp, step, spike, sine, interactive clickable custom canvas), serving_default vs serving_tensor, custom image upload, Keep-Alive Pool toggle (testing L4 socket pinning vs fresh TCP per request), 250 RPS cap, 80 RPS confirm modal, >20% (10s) auto-stop fuse, generator loop lag monitor, live prediction thumbnails, and JSON/CSV/PNG exports." }
+    ];
+
+    const tabsEl = document.getElementById("zoneTabs");
+    const detailEl = document.getElementById("zoneDetail");
+    function renderZone(id) {
+      const z = ZONES.find((x) => x.id === id) || ZONES[0];
+      tabsEl.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.zid === z.id));
+      detailEl.textContent = "";
+      const h = document.createElement("h3");
+      h.style.marginTop = "0";
+      h.textContent = z.label;
+      const p = document.createElement("p");
+      p.textContent = z.desc;
+      const meta = document.createElement("div");
+      meta.innerHTML = `<strong>Source code:</strong> <code>${z.file}</code>`;
+      detailEl.append(h, p, meta);
+    }
+    for (const z of ZONES) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn";
+      b.dataset.zid = z.id;
+      b.textContent = z.label;
+      b.addEventListener("click", () => renderZone(z.id));
+      tabsEl.appendChild(b);
+    }
+    renderZone("gw");
+
+    // 4. Mobile Menu, Theme Toggle, Print PDF, Copy Buttons & Lightbox
+    const sidebar = document.getElementById("sidebarNav");
+    const menuBtn = document.getElementById("mobileMenuBtn");
+    menuBtn?.addEventListener("click", () => {
+      const open = sidebar.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+    sidebar?.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => {
+        if (window.innerWidth <= 900) {
+          sidebar.classList.remove("open");
+          menuBtn?.setAttribute("aria-expanded", "false");
+        }
+      });
+    });
+
+    document.getElementById("themeBtn")?.addEventListener("click", () => {
+      const html = document.documentElement;
+      html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("printPdfBtn")?.addEventListener("click", () => window.print());
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pre = btn.parentElement?.querySelector("pre");
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.textContent);
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+        } catch (_) {}
+      });
+    });
+
+    const lb = document.getElementById("imgLightbox");
+    document.querySelectorAll(".figure-wrap img").forEach((img) => {
+      img.addEventListener("click", () => {
+        document.getElementById("lbImg").src = img.src;
+        document.getElementById("lbImg").alt = img.alt;
+        document.getElementById("lbTitle").textContent = img.alt || "Visual Preview";
+        const cap = img.parentElement?.querySelector(".figure-cap")?.textContent || "";
+        document.getElementById("lbCap").textContent = cap;
+        if (typeof lb.showModal === "function") lb.showModal();
+      });
+    });
+    if (!("closedBy" in HTMLDialogElement.prototype) && lb) {
+      let downOut = false;
+      const out = (e) => {
+        const r = lb.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      lb.addEventListener("pointerdown", (e) => { downOut = out(e); });
+      lb.addEventListener("pointerup", (e) => { if (downOut && out(e)) lb.close(); });
+    }
+  </script>
+</body>
+</html>

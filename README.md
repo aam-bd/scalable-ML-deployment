@@ -2,6 +2,12 @@
 
 An end-to-end production ML inference engineering project deploying a fine-tuned MobileNetV2 Intel Image Classifier (`buildings`, `forest`, `glacier`, `mountain`, `sea`, `street`) with **TensorFlow Serving 2.18.0** on a 5-VM **Proxmox VE / K3s (`v1.31.2+k3s1`)** cluster, evaluated under empirical load tests, HPA v2 autoscaling, zero-downtime rolling updates, and public **Cloudflare Quick Tunnel** exposure.
 
+> **New to Kubernetes, Proxmox, TF Serving, or the Dashboards?**  
+> Start with the **Complete Beginner-to-Expert Project Handbook**:  
+> - **Interactive Responsive Web Note (Desktop & Mobile):** [docs/COMPLETE_PROJECT_GUIDE.html](docs/COMPLETE_PROJECT_GUIDE.html)  
+> - **Markdown Edition:** [docs/COMPLETE_PROJECT_GUIDE.md](docs/COMPLETE_PROJECT_GUIDE.md)  
+> - **Standalone Print PDF:** [docs/COMPLETE_PROJECT_GUIDE.pdf](docs/COMPLETE_PROJECT_GUIDE.pdf)
+
 ---
 
 ## 1. Research Question & SLO
