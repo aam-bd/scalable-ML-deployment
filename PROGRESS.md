@@ -296,6 +296,45 @@
 - **Analysis, Charts & Tables:** `analysis/{make_charts.py,compile_final_report.py,generate_d4_tables.py,generate_d5_tables.py,generate_d6_tables.py}`, `results/raw/`, `results/charts/*.png`, `results/tables/*.{md,csv}`
 - **Documentation & Report:** `README.md`, `PROGRESS.md`, `docs/{claims_check.md,DEMO_SCRIPT.md,PRESENTATION_OUTLINE.md,security_verification.md}`, `SICIP_TEMPLATE_final_report.docx`
 
+### D9A
+- Done:
+  - Created least-privilege read-only RBAC manifests (`k8s/dashboard-rbac/serviceaccount.yaml`, `k8s/dashboard-rbac/readonly-role.yaml`) for `dashboard-reader` (`default` namespace), strictly excluding `secrets`, write verbs, `pods/exec`, and `cluster-admin`; bounded `pods/proxy` `get` to `default`. Audited via `kubectl auth can-i --list` and saved to `results/dashboard/rbac_audit.txt`.
+  - Issued bounded 720h token and extracted cluster CA into git-ignored `dashboard/.env` and `dashboard/.k3s-ca.pem` (documented rotation in `docs/DASHBOARD.md`; committed `dashboard/.env.example`).
+  - Implemented FastAPI backend (`dashboard/backend/`) with 4 resilient async collectors (`k8s_watch.py`, `metrics_poller.py`, `tf_serving_poller.py`, `synthetic_probe.py`), Kubernetes unit/allocation normalization (`allocation.py`), and 24h downsampled SQLite history + append-only event store (`store.py`).
+  - Exposed strictly read-only endpoints (`GET /api/snapshot`, `/api/history`, `/api/events`, `/api/stream` SSE, `/api/health`, `/`) supporting `controller` and `viewer` (IP-masked) profiles; verified zero write routes registered.
+  - Added container packaging (`dashboard/Dockerfile`, `dashboard/docker-compose.yml` with `controller` and `viewer` profiles) and verified compose configurations.
+  - Captured live cluster JSON/Prometheus fixtures (`dashboard/backend/tests/fixtures/`) and passed 7/7 unit tests (`pytest dashboard/backend/tests -v`).
+  - Cross-validated `/api/snapshot` allocations/usage against `kubectl describe node`, `kubectl get pods -o wide`, and `kubectl top` (`results/dashboard/data_validation.md`); verified manifest scaling (`1 -> 4 -> 1`) and rolling update (`v1 -> v2 -> v1`) detection with `0.0 s` post-ready lag; confirmed backend stays alive (`status: degraded`) during simulated K8s API disconnect.
+  - Measured backend footprint (`67.03 MB` RSS < `250 MB` limit, `1.7%` CPU) and `k3s-server` control-plane overhead (`23.2 m` idle vs `111.0 m` polling) in `results/dashboard/footprint.json`.
+  - Documented architecture, token rotation, data resolutions, and allocation formulas in `docs/DASHBOARD.md`.
+- Commands run:
+  - `kubectl apply -f k8s/dashboard-rbac/serviceaccount.yaml && kubectl apply -f k8s/dashboard-rbac/readonly-role.yaml`
+  - `kubectl auth can-i --list -n default --as=system:serviceaccount:default:dashboard-reader`
+  - `.venv\Scripts\python.exe -m pytest dashboard/backend/tests -v`
+  - `.venv\Scripts\python.exe -m uvicorn dashboard.backend.app:app --host 127.0.0.1 --port 8080`
+  - `.venv\Scripts\python.exe scratch/validate_d9a.py`
+- Problems:
+  1. Initial TF Serving Prometheus probe hit `/monitoring/prometheus/metrics` (404); `serving/monitoring.config` exposes `/monitoring/prometheus`. Fixed collector path and verified live metrics counter extraction.
+- Next: Phase D9B (Offline-first frontend dashboard UI).
+
+### D9B
+- Done:
+- Commands run:
+- Problems:
+- Next:
+
+### D9C
+- Done:
+- Commands run:
+- Problems:
+- Next:
+
+### D9D
+- Done:
+- Commands run:
+- Problems:
+- Next:
+
 ## Manual evidence I collected (Proxmox host CPU graphs, phone test, etc.)
 - Proxmox host CPU graph for e3_tier2_tensor: `results/raw/host_cpu/e3_tier2_tensor_cpu.png` 
 

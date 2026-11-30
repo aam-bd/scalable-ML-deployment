@@ -1,0 +1,478 @@
+﻿# TYPE :jax:pjrt:pjrt_executable_execution_time_usecs counter
+# TYPE :jax:pjrt:pjrt_executable_executions counter
+# TYPE :pjrt:compiler:is_compiling_computation gauge
+# TYPE :pjrt:compiler:is_compiling_module gauge
+# TYPE :tensorflow:api:op:using_fake_quantization gauge
+# TYPE :tensorflow:cc:saved_model:load_attempt_count counter
+:tensorflow:cc:saved_model:load_attempt_count{model_path="/models/classifier/1",status="success"} 1
+# TYPE :tensorflow:cc:saved_model:load_latency counter
+:tensorflow:cc:saved_model:load_latency{model_path="/models/classifier/1"} 706981
+# TYPE :tensorflow:cc:saved_model:load_latency_by_stage histogram
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="10"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="18"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="32.4"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="58.32"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="104.976"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="188.957"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="340.122"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="612.22"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="1102"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="1983.59"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="3570.47"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="6426.84"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="11568.3"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="20823"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="37481.3"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="67466.4"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="121440"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="218591"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="393464"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="708235"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="1.27482e+06"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="2.29468e+06"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="4.13043e+06"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="7.43477e+06"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="1.33826e+07"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="2.40887e+07"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="4.33596e+07"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="7.80473e+07"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="1.40485e+08"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="2.52873e+08"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="4.55172e+08"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="8.19309e+08"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="1.47476e+09"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="2.65456e+09"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="4.77821e+09"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="8.60078e+09"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="1.54814e+10"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="init_graph",le="+Inf"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_sum{model_path="/models/classifier/1",stage="init_graph"} 120316
+:tensorflow:cc:saved_model:load_latency_by_stage_count{model_path="/models/classifier/1",stage="init_graph"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="10"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="18"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="32.4"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="58.32"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="104.976"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="188.957"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="340.122"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="612.22"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="1102"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="1983.59"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="3570.47"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="6426.84"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="11568.3"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="20823"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="37481.3"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="67466.4"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="121440"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="218591"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="393464"} 0
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="708235"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="1.27482e+06"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="2.29468e+06"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="4.13043e+06"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="7.43477e+06"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="1.33826e+07"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="2.40887e+07"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="4.33596e+07"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="7.80473e+07"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="1.40485e+08"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="2.52873e+08"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="4.55172e+08"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="8.19309e+08"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="1.47476e+09"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="2.65456e+09"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="4.77821e+09"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="8.60078e+09"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="1.54814e+10"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_bucket{model_path="/models/classifier/1",stage="restore_graph",le="+Inf"} 1
+:tensorflow:cc:saved_model:load_latency_by_stage_sum{model_path="/models/classifier/1",stage="restore_graph"} 437786
+:tensorflow:cc:saved_model:load_latency_by_stage_count{model_path="/models/classifier/1",stage="restore_graph"} 1
+# TYPE :tensorflow:compiler:tf2xla:xla_compiler:compilation_status counter
+# TYPE :tensorflow:config:experimental:enable_mlir_bridge_gauge_v1 gauge
+# TYPE :tensorflow:config:experimental:enable_mlir_bridge_gauge_v2 gauge
+# TYPE :tensorflow:core:aot_bef_mlir_load_count counter
+# TYPE :tensorflow:core:bfc_allocator_delay counter
+# TYPE :tensorflow:core:checkpoint:read:read_durations histogram
+# TYPE :tensorflow:core:checkpoint:sharding:callback_description gauge
+# TYPE :tensorflow:core:checkpoint:sharding:callback_duration counter
+# TYPE :tensorflow:core:checkpoint:sharding:num_checkpoint_shards_written counter
+# TYPE :tensorflow:core:checkpoint:write:async_write_durations histogram
+# TYPE :tensorflow:core:checkpoint:write:checkpoint_size counter
+# TYPE :tensorflow:core:checkpoint:write:training_time_saved counter
+# TYPE :tensorflow:core:checkpoint:write:write_durations histogram
+# TYPE :tensorflow:core:direct_session_runs counter
+:tensorflow:core:direct_session_runs{} 85
+# TYPE :tensorflow:core:eager_client_error_count counter
+# TYPE :tensorflow:core:eager_context_created gauge
+# TYPE :tensorflow:core:function_graph_optimization_time_usecs counter
+# TYPE :tensorflow:core:graph_build_calls counter
+:tensorflow:core:graph_build_calls{} 3
+# TYPE :tensorflow:core:graph_build_time_usecs counter
+:tensorflow:core:graph_build_time_usecs{} 925097
+# TYPE :tensorflow:core:graph_optimization_cache_failure_count counter
+# TYPE :tensorflow:core:graph_optimization_cache_hit_count counter
+# TYPE :tensorflow:core:graph_optimization_cache_load_count counter
+# TYPE :tensorflow:core:graph_optimization_cache_miss_count counter
+# TYPE :tensorflow:core:graph_optimization_saving_time_usec counter
+# TYPE :tensorflow:core:graph_optimization_usecs counter
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="*"} 78330
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="AccumulateNV2RemovePass"} 89
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="BuildXlaOpsPass"} 242
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="CloneConstantsForBetterClusteringPass"} 3
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="ColocatePredecessorTreesPass"} 4
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="EncapsulateSubgraphsPass"} 5111
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="EncapsulateXlaComputationsPass"} 5067
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="ForceXlaConstantsOnHostPass"} 86
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="FunctionalizeControlFlowForXlaPass"} 39
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="IncreaseDynamismForAutoJitPass"} 42
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="IsolatePlacerInspectionRequiredOpsPass"} 28
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="LowerFunctionalOpsPass"} 156
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="MarkForCompilationPass"} 5291
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="MklLayoutRewritePass"} 3
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="MlirV1CompatGraphOptimizationPass"} 57967
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="ParallelConcatRemovePass"} 12
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="PartiallyDeclusterPass"} 3821
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="ReplicateConstantsPass"} 22
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizationPass",name="ReportClusteringInfoPass"} 298
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizerPass",name="common_subexpression_elimination"} 2472
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizerPass",name="constant_folding"} 2723
+:tensorflow:core:graph_optimization_usecs{kind="GraphOptimizerPass",name="function_inlining"} 5201
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="*"} 863004
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="OptimizeMainGraph"} 774855
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="arithmetic_optimizer"} 49715
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="common_subgraph_elimination"} 22431
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="constant_folding"} 68427
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="dependency_optimizer"} 51130
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="function_optimizer"} 177641
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="implementation_selector"} 9641
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="layout"} 32358
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="loop_optimizer"} 10576
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="memory_optimizer"} 50513
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="model_pruner"} 13236
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="remapper"} 15445
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="shape_optimizer"} 261
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="tfg_optimizer{any(tfg-consolidate-attrs,tfg-functional-to-region,tfg.func(tfg-cf-sink),tfg-region-to-functional{force-control-capture=true},tfg-lift-legacy-call,symbol-privatize{},symbol-dce,tfg-prepare-attrs-export)}"} 44270
+:tensorflow:core:graph_optimization_usecs{kind="Grappler",name="tfg_optimizer{any(tfg-consolidate-attrs,tfg-toposort,tfg-shape-inference{graph-version=0},tfg-prepare-attrs-export)}"} 161561
+:tensorflow:core:graph_optimization_usecs{kind="TfgOptimizer",name="convert_graphdef_to_tfg"} 60395
+:tensorflow:core:graph_optimization_usecs{kind="TfgOptimizer",name="convert_tfg_to_graphdef"} 37766
+# TYPE :tensorflow:core:graph_pending_queue_length_histogram histogram
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="1"} 151
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="1.5"} 189
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="2.25"} 221
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="3.375"} 253
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="5.0625"} 298
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="7.59375"} 361
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="11.3906"} 555
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="17.0859"} 842
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="25.6289"} 1099
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="38.4434"} 1287
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="57.665"} 1456
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="86.4976"} 1516
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="129.746"} 1561
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="194.62"} 1574
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="291.929"} 1577
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="437.894"} 1577
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="656.841"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="985.261"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="1477.89"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="2216.84"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="3325.26"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="4987.89"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="7481.83"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="11222.7"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="16834.1"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="25251.2"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="37876.8"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="56815.1"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="85222.7"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="127834"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_bucket{le="+Inf"} 1578
+:tensorflow:core:graph_pending_queue_length_histogram_sum{} 38275
+:tensorflow:core:graph_pending_queue_length_histogram_count{} 1578
+# TYPE :tensorflow:core:graph_run_input_tensor_bytes histogram
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="1"} 1
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="4"} 1
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="16"} 1
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="64"} 1
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="256"} 2
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="1024"} 2
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="4096"} 61
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="16384"} 68
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="65536"} 75
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="262144"} 79
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="1.04858e+06"} 83
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="4.1943e+06"} 84
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="1.67772e+07"} 85
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="6.71089e+07"} 85
+:tensorflow:core:graph_run_input_tensor_bytes_bucket{le="+Inf"} 85
+:tensorflow:core:graph_run_input_tensor_bytes_sum{} 9.07601e+06
+:tensorflow:core:graph_run_input_tensor_bytes_count{} 85
+# TYPE :tensorflow:core:graph_run_output_tensor_bytes histogram
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="1"} 0
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="4"} 0
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="16"} 0
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="64"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="256"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="1024"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="4096"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="16384"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="65536"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="262144"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="1.04858e+06"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="4.1943e+06"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="1.67772e+07"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="6.71089e+07"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_bucket{le="+Inf"} 83
+:tensorflow:core:graph_run_output_tensor_bytes_sum{} 1992
+:tensorflow:core:graph_run_output_tensor_bytes_count{} 83
+# TYPE :tensorflow:core:graph_run_time_usecs counter
+:tensorflow:core:graph_run_time_usecs{} 828860
+# TYPE :tensorflow:core:graph_run_time_usecs_histogram histogram
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="1000"} 1
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="2000"} 1
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="4000"} 1
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="8000"} 64
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="16000"} 79
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="32000"} 83
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="64000"} 83
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="128000"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="256000"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="512000"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="1.024e+06"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="2.048e+06"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="4.096e+06"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="8.192e+06"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="1.6384e+07"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="3.2768e+07"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="6.5536e+07"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="1.31072e+08"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="2.62144e+08"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="5.24288e+08"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_bucket{le="+Inf"} 85
+:tensorflow:core:graph_run_time_usecs_histogram_sum{} 828860
+:tensorflow:core:graph_run_time_usecs_histogram_count{} 85
+# TYPE :tensorflow:core:graph_runs counter
+:tensorflow:core:graph_runs{} 85
+# TYPE :tensorflow:core:graph_unused_outputs counter
+:tensorflow:core:graph_unused_outputs{name="Identity"} 1
+:tensorflow:core:graph_unused_outputs{name="IdentityN"} 1
+:tensorflow:core:graph_unused_outputs{name="Merge"} 6
+:tensorflow:core:graph_unused_outputs{name="RestoreV2"} 1
+:tensorflow:core:graph_unused_outputs{name="Switch"} 5
+# TYPE :tensorflow:core:mlir_function_pass_fallback_count counter
+# TYPE :tensorflow:core:mlir_function_pass_graph_conversion_count counter
+# TYPE :tensorflow:core:mlir_graph_optimization_pass_fallback_count counter
+# TYPE :tensorflow:core:persistent_cache_load_count counter
+# TYPE :tensorflow:core:saved_model:found_fingerprint_on_load gauge
+# TYPE :tensorflow:core:saved_model:read:api counter
+:tensorflow:core:saved_model:read:api{api_label="cc_load"} 1
+# TYPE :tensorflow:core:saved_model:read:count counter
+:tensorflow:core:saved_model:read:count{write_version="2"} 1
+# TYPE :tensorflow:core:saved_model:read:fingerprint gauge
+:tensorflow:core:saved_model:read:fingerprint{} 0
+# TYPE :tensorflow:core:saved_model:read:path gauge
+:tensorflow:core:saved_model:read:path{} 0
+# TYPE :tensorflow:core:saved_model:read:path_and_singleprint gauge
+# TYPE :tensorflow:core:saved_model:write:api counter
+# TYPE :tensorflow:core:saved_model:write:count counter
+# TYPE :tensorflow:core:saved_model:write:fingerprint gauge
+# TYPE :tensorflow:core:saved_model:write:path gauge
+# TYPE :tensorflow:core:saved_model:write:path_and_singleprint gauge
+# TYPE :tensorflow:core:session_created gauge
+:tensorflow:core:session_created{} 0
+# TYPE :tensorflow:core:test_counters counter
+# TYPE :tensorflow:core:tf1_features_by_graph_count counter
+# TYPE :tensorflow:core:tf2xla:api:v1:tf_dialect_to_executor_dialect_status counter
+# TYPE :tensorflow:core:tf2xla:api:v2:dynamism_function_counter counter
+# TYPE :tensorflow:core:tf2xla:api:v2:dynamism_op_counter counter
+# TYPE :tensorflow:core:tf2xla:api:v2:phase2_compilation_status counter
+# TYPE :tensorflow:core:tf2xla:api:v2:tf_dialect_to_executor_dialect_status counter
+# TYPE :tensorflow:core:tf2xla:graph_compilation_failed_op_count counter
+# TYPE :tensorflow:core:tf2xla:internal:inference:tpu_partitioned_call counter
+# TYPE :tensorflow:core:tf2xla:mlir_second_phase_failed_legalization_op_count counter
+# TYPE :tensorflow:core:tf2xla:mlir_second_phase_non_static_op_count counter
+# TYPE :tensorflow:core:tf2xla:mlir_second_phase_non_static_op_skip_count counter
+# TYPE :tensorflow:core:tf2xla:tf_quant_op_count counter
+# TYPE :tensorflow:core:tf2xla:v1:mlir_failed_xla_legalize_tf_count counter
+# TYPE :tensorflow:core:tf2xla:v1:mlir_failed_xla_legalize_tf_pass_count counter
+# TYPE :tensorflow:core:tf_function_compile counter
+# TYPE :tensorflow:core:tf_mlir_bridge_first_phase_v2_count counter
+# TYPE :tensorflow:core:tf_top_level_jit_compilation counter
+# TYPE :tensorflow:core:use_auto_outside_compilation gauge
+# TYPE :tensorflow:core:use_dynamic_padding_gauge gauge
+# TYPE :tensorflow:core:xla_compilation_time_usecs counter
+# TYPE :tensorflow:core:xla_compilations counter
+# TYPE :tensorflow:core:xla_launch_counter counter
+# TYPE :tensorflow:data:autoshard gauge
+# TYPE :tensorflow:data:autoshard_rewrite_batch_size:eligible counter
+# TYPE :tensorflow:data:autoshard_rewrite_batch_size:reason counter
+# TYPE :tensorflow:data:autotune counter
+# TYPE :tensorflow:data:autotune_stopping_criteria counter
+# TYPE :tensorflow:data:buffered_vs_budget_ratio histogram
+# TYPE :tensorflow:data:bytes_consumed counter
+# TYPE :tensorflow:data:bytes_fetched counter
+# TYPE :tensorflow:data:bytes_produced counter
+# TYPE :tensorflow:data:bytes_read counter
+# TYPE :tensorflow:data:debug counter
+# TYPE :tensorflow:data:dense_feature counter
+# TYPE :tensorflow:data:elements counter
+# TYPE :tensorflow:data:error counter
+# TYPE :tensorflow:data:experiment counter
+# TYPE :tensorflow:data:experiment_live counter
+# TYPE :tensorflow:data:experiment_opt_in counter
+# TYPE :tensorflow:data:experiment_opt_out counter
+# TYPE :tensorflow:data:fetch_op counter
+# TYPE :tensorflow:data:file_logger_attempts counter
+# TYPE :tensorflow:data:file_logger_attempts_num_files counter
+# TYPE :tensorflow:data:file_logger_errors counter
+# TYPE :tensorflow:data:file_logger_errors_num_files counter
+# TYPE :tensorflow:data:filename counter
+# TYPE :tensorflow:data:fingerprint counter
+# TYPE :tensorflow:data:framework_type counter
+# TYPE :tensorflow:data:getelement_duration histogram
+# TYPE :tensorflow:data:getnext_duration histogram
+# TYPE :tensorflow:data:iterator_busy counter
+# TYPE :tensorflow:data:iterator_gap histogram
+# TYPE :tensorflow:data:iterator_lifetime counter
+# TYPE :tensorflow:data:model gauge
+# TYPE :tensorflow:data:optimization counter
+# TYPE :tensorflow:data:pipeline_processing_time gauge
+# TYPE :tensorflow:data:ragged_feature counter
+# TYPE :tensorflow:data:service:client_iterators counter
+# TYPE :tensorflow:data:service:compression counter
+# TYPE :tensorflow:data:service:cross_trainer_cache_queries counter
+# TYPE :tensorflow:data:service:cross_trainer_cache_size_bytes gauge
+# TYPE :tensorflow:data:service:data_transfer_protocol_error counter
+# TYPE :tensorflow:data:service:data_transfer_protocol_fallback counter
+# TYPE :tensorflow:data:service:data_transfer_protocol_used counter
+# TYPE :tensorflow:data:service:data_transfer_protocol_used_by_nature counter
+# TYPE :tensorflow:data:service:jobs_created counter
+# TYPE :tensorflow:data:service:optimal_number_of_workers gauge
+# TYPE :tensorflow:data:service:snapshot_bytes_committed counter
+# TYPE :tensorflow:data:service:snapshot_ops counter
+# TYPE :tensorflow:data:service:workers_created counter
+# TYPE :tensorflow:data:sparse_feature counter
+# TYPE :tensorflow:data:used_vs_budget_ratio histogram
+# TYPE :tensorflow:serving:batching_session:queuing_latency histogram
+# TYPE :tensorflow:serving:batching_session:wrapped_run_count counter
+# TYPE :tensorflow:serving:mlmd_map gauge
+# TYPE :tensorflow:serving:model_warmup_latency histogram
+# TYPE :tensorflow:serving:request_count counter
+:tensorflow:serving:request_count{model_name="classifier",status="OK"} 31997
+# TYPE :tensorflow:serving:request_example_count_total counter
+# TYPE :tensorflow:serving:request_example_counts histogram
+# TYPE :tensorflow:serving:request_latency histogram
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="10"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="18"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="32.4"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="58.32"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="104.976"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="188.957"} 1788
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="340.122"} 31748
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="612.22"} 31903
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="1102"} 31912
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="1983.59"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="3570.47"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="6426.84"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="11568.3"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="20823"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="37481.3"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="67466.4"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="121440"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="218591"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="393464"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="708235"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="1.27482e+06"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="2.29468e+06"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="4.13043e+06"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="7.43477e+06"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="1.33826e+07"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="2.40887e+07"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="4.33596e+07"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="7.80473e+07"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="1.40485e+08"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="2.52873e+08"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="4.55172e+08"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="8.19309e+08"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="1.47476e+09"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="",entrypoint="REST",le="+Inf"} 31914
+:tensorflow:serving:request_latency_sum{model_name="classifier",API="",entrypoint="REST"} 6.98062e+06
+:tensorflow:serving:request_latency_count{model_name="classifier",API="",entrypoint="REST"} 31914
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="10"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="18"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="32.4"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="58.32"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="104.976"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="188.957"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="340.122"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="612.22"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="1102"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="1983.59"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="3570.47"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="6426.84"} 0
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="11568.3"} 77
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="20823"} 79
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="37481.3"} 80
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="67466.4"} 80
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="121440"} 82
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="218591"} 82
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="393464"} 82
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="708235"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="1.27482e+06"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="2.29468e+06"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="4.13043e+06"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="7.43477e+06"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="1.33826e+07"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="2.40887e+07"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="4.33596e+07"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="7.80473e+07"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="1.40485e+08"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="2.52873e+08"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="4.55172e+08"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="8.19309e+08"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="1.47476e+09"} 83
+:tensorflow:serving:request_latency_bucket{model_name="classifier",API="predict",entrypoint="REST",le="+Inf"} 83
+:tensorflow:serving:request_latency_sum{model_name="classifier",API="predict",entrypoint="REST"} 1.28498e+06
+:tensorflow:serving:request_latency_count{model_name="classifier",API="predict",entrypoint="REST"} 83
+# TYPE :tensorflow:serving:request_log_count counter
+# TYPE :tensorflow:serving:runtime_latency histogram
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="10"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="18"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="32.4"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="58.32"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="104.976"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="188.957"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="340.122"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="612.22"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="1102"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="1983.59"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="3570.47"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="6426.84"} 0
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="11568.3"} 78
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="20823"} 80
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="37481.3"} 80
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="67466.4"} 80
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="121440"} 82
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="218591"} 82
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="393464"} 82
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="708235"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="1.27482e+06"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="2.29468e+06"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="4.13043e+06"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="7.43477e+06"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="1.33826e+07"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="2.40887e+07"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="4.33596e+07"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="7.80473e+07"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="1.40485e+08"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="2.52873e+08"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="4.55172e+08"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="8.19309e+08"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="1.47476e+09"} 83
+:tensorflow:serving:runtime_latency_bucket{model_name="classifier",API="Predict",runtime="TF1",le="+Inf"} 83
+:tensorflow:serving:runtime_latency_sum{model_name="classifier",API="Predict",runtime="TF1"} 1.22919e+06
+:tensorflow:serving:runtime_latency_count{model_name="classifier",API="Predict",runtime="TF1"} 83
+# TYPE :tensorflow:tpu:op_error_count counter
+# TYPE :tensorflow:tpu:variable_distribution_time counter
+# TYPE :tensorflow:tpu:xla_spmd_cores_per_replica counter

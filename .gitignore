@@ -10,3 +10,6 @@ __pycache__/
 results/raw/host_cpu/*.tmp
 files.zip
 _.gitignore
+*.db
+*.sqlite*
+.pytest_cache/

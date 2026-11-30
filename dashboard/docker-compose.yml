@@ -1,0 +1,42 @@
+services:
+  dashboard-controller:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ml-dashboard-controller
+    profiles: ["controller"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - .env
+    environment:
+      - DASHBOARD_MODE=controller
+      - K8S_VERIFY_SSL=/app/.k3s-ca.pem
+      - SQLITE_PATH=/app/data/dashboard.db
+    volumes:
+      - ./.k3s-ca.pem:/app/.k3s-ca.pem:ro
+      - dashboard_controller_data:/app/data
+
+  dashboard-viewer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ml-dashboard-viewer
+    profiles: ["viewer"]
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    env_file:
+      - .env
+    environment:
+      - DASHBOARD_MODE=viewer
+      - K8S_VERIFY_SSL=/app/.k3s-ca.pem
+      - SQLITE_PATH=/app/data/dashboard.db
+    volumes:
+      - ./.k3s-ca.pem:/app/.k3s-ca.pem:ro
+      - dashboard_viewer_data:/app/data
+
+volumes:
+  dashboard_controller_data:
+  dashboard_viewer_data:

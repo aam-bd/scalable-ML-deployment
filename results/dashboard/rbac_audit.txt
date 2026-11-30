@@ -1,0 +1,45 @@
+﻿=== Namespace-Scoped Permissions (namespace: default) ===
+Resources                                       Non-Resource URLs                      Resource Names   Verbs
+selfsubjectreviews.authentication.k8s.io        []                                     []               [create]
+selfsubjectaccessreviews.authorization.k8s.io   []                                     []               [create]
+selfsubjectrulesreviews.authorization.k8s.io    []                                     []               [create]
+endpoints                                       []                                     []               [get list watch]
+events                                          []                                     []               [get list watch]
+nodes                                           []                                     []               [get list watch]
+pods                                            []                                     []               [get list watch]
+services                                        []                                     []               [get list watch]
+deployments.apps                                []                                     []               [get list watch]
+replicasets.apps                                []                                     []               [get list watch]
+horizontalpodautoscalers.autoscaling            []                                     []               [get list watch]
+nodes.metrics.k8s.io                            []                                     []               [get list]
+pods.metrics.k8s.io                             []                                     []               [get list]
+                                                [/.well-known/openid-configuration/]   []               [get]
+                                                [/.well-known/openid-configuration]    []               [get]
+                                                [/api/*]                               []               [get]
+                                                [/api]                                 []               [get]
+                                                [/apis/*]                              []               [get]
+                                                [/apis]                                []               [get]
+                                                [/healthz]                             []               [get]
+                                                [/healthz]                             []               [get]
+                                                [/livez]                               []               [get]
+                                                [/livez]                               []               [get]
+                                                [/openapi/*]                           []               [get]
+                                                [/openapi]                             []               [get]
+                                                [/openid/v1/jwks/]                     []               [get]
+                                                [/openid/v1/jwks]                      []               [get]
+                                                [/readyz]                              []               [get]
+                                                [/readyz]                              []               [get]
+                                                [/version/]                            []               [get]
+                                                [/version/]                            []               [get]
+                                                [/version]                             []               [get]
+                                                [/version]                             []               [get]
+pods/proxy                                      []                                     []               [get]
+
+=== Negative Least-Privilege Checks ===
+can-i get secrets (default): no
+can-i create deployments (default): no
+can-i delete pods (default): no
+can-i create pods/exec (default): no
+can-i list pods (kube-system): no
+can-i get pods/proxy (kube-system): no
+can-i '*' '*' (cluster-admin check): no

@@ -1,0 +1,60 @@
+{
+  "timestamp": "2026-11-30T05:29:54.501012+00:00",
+  "backend_rss_mb": 67.03,
+  "backend_cpu_pct": 1.7,
+  "target_rss_limit_mb": 250.0,
+  "within_rss_target": true,
+  "k3s_server_without_dashboard": {
+    "samples": [
+      {
+        "cpu_m": 24,
+        "cpu_pct": 1,
+        "mem_mi": 700
+      },
+      {
+        "cpu_m": 24,
+        "cpu_pct": 1,
+        "mem_mi": 700
+      },
+      {
+        "cpu_m": 24,
+        "cpu_pct": 1,
+        "mem_mi": 700
+      },
+      {
+        "cpu_m": 21,
+        "cpu_pct": 1,
+        "mem_mi": 700
+      }
+    ],
+    "avg_cpu_m": 23.2
+  },
+  "k3s_server_with_dashboard": {
+    "samples": [
+      {
+        "cpu_m": 108,
+        "cpu_pct": 5,
+        "mem_mi": 826
+      },
+      {
+        "cpu_m": 108,
+        "cpu_pct": 5,
+        "mem_mi": 826
+      },
+      {
+        "cpu_m": 108,
+        "cpu_pct": 5,
+        "mem_mi": 826
+      },
+      {
+        "cpu_m": 120,
+        "cpu_pct": 6,
+        "mem_mi": 837
+      }
+    ],
+    "avg_cpu_m": 111.0
+  },
+  "k3s_server_delta_cpu_m": 87.8,
+  "metrics_server_observed_interval_sec": 20.0,
+  "sqlite_probe_samples_recorded": 39
+}
