@@ -265,9 +265,36 @@
 
 ### D8
 - Done:
+  - Authored master deterministic visualization and table script `analysis/make_charts.py` reading strictly from `results/raw/` and regenerating all tables in `results/tables/` plus 7 publication-grade charts in `results/charts/`:
+    - `results/charts/d4_throughput_latency_scaling.png`
+    - `results/charts/d4_latency_percentiles_vs_users.png`
+    - `results/charts/d4_scaling_efficiency.png`
+    - `results/charts/d4_payload_comparison.png`
+    - `results/charts/d5_hpa_elasticity_timeline.png`
+    - `results/charts/d5_pod_startup_breakdown.png`
+    - `results/charts/d6_rolling_update_timeline.png`
+  - Authored `docs/claims_check.md` auditing all 24 referenced source files and tracing every numerical claim across Phases D1–D7 to its exact raw output file and generating command.
+  - Authored `docs/PRESENTATION_OUTLINE.md` containing a 12-slide defense presentation sequence, live demo flow (`docs/DEMO_SCRIPT.md`), and 10 evidence-based Q&A answers.
+  - Rewrote root `README.md` with the research question, Mermaid system architecture diagram, Proxmox VM topology, full phase reproduction commands, embedded result tables and charts, 5-point empirical bottleneck analysis, and honest engineering limitations.
+  - Authored `analysis/compile_final_report.py` and compiled the final BRAC University academic capstone report into `SICIP_TEMPLATE_final_report.docx` (preserving university cover graphics/styles, embedding all 7 analytical charts, Proxmox VE host screenshot, 5 rendered raw-data screenshots in `scratch/report_assets/`, and full raw benchmark tables across D1–D7).
+  - Executed reproducibility verification across all CLI entry points (`--help`), all 7 Kustomize overlays (`kubectl kustomize`), gateway unit tests (`demo/test_gateway_local.py`, 5/5 passed), `claims_check.md` path audit (24/24 verified), and `README.md` image link verification (7/7 verified); fixed CLI flag mismatches in `README.md` and `claims_check.md` discovered during `--help` testing (`--exp-id`, `--user-steps`, `--step-duration`, `--payload-format`).
 - Commands run:
+  - `.venv\Scripts\python.exe analysis/make_charts.py`
+  - `.venv\Scripts\python.exe analysis/compile_final_report.py`
+  - `.venv\Scripts\python.exe demo/test_gateway_local.py`
+  - `kubectl kustomize k8s/overlays/<overlay>` across all 7 overlays
 - Problems:
-- Next:
+  1. Reproducibility `--help` checks revealed `run_sweep.py` uses `--exp-id`, `--user-steps`, `--step-duration`, and `--payload-format` rather than `--experiment`/`--users`/`--run-time`, and `run_d6_rollout.py` takes `--repeats` only. Fixed in `README.md` and `docs/claims_check.md`.
+  2. Transparently documented two empirical anomalies directly from raw logs without altering data: (a) D4 `kubectl_snapshots` polled the Kind context (`401–404 Mi`) prior to switching `~/.kube/config` to K3s (`124–312 Mi` in D5 telemetry), and (b) `d5_static_4r` retained an unlabelled `classifier-hpa` object holding 5 replicas (`4,335.8` replica-seconds vs `3,600.0` theoretical 4R baseline).
+- Next: Project Complete (All Phases D1–D8 Gated and Pushed to `main`).
+
+## Final Deliverables Index
+- **Serving & Model Artifacts:** `serving/export_serving_model.py`, `serving/verify_serving.py`, `serving/client_test.py`, `serving/Dockerfile`, `serving/monitoring.config`, `serving/batching.config`
+- **Kubernetes & Infrastructure:** `k8s/base/`, `k8s/overlays/{tier1-constrained,tier2-static,tier2-static-1r,tier2-static-2r,tier2-static-4r,tier3-hpa,rollout}/`, `infra/proxmox_vm_runbook.md`, `infra/k3s/`, `infra/ops/{docker-compose.yml,.env.example}`
+- **Load Testing & Telemetry:** `loadtest/{locustfile.py,shapes.py,telemetry.py,run_benchmark.py,run_sweep.py,run_d5_hpa.py,run_d6_rollout.py}`, `loadtest/payloads/`
+- **Demo Gateway & Public Access:** `demo/gateway/{main.py,Dockerfile,requirements.txt}`, `demo/verify_security.py`, `demo/test_gateway_local.py`
+- **Analysis, Charts & Tables:** `analysis/{make_charts.py,compile_final_report.py,generate_d4_tables.py,generate_d5_tables.py,generate_d6_tables.py}`, `results/raw/`, `results/charts/*.png`, `results/tables/*.{md,csv}`
+- **Documentation & Report:** `README.md`, `PROGRESS.md`, `docs/{claims_check.md,DEMO_SCRIPT.md,PRESENTATION_OUTLINE.md,security_verification.md}`, `SICIP_TEMPLATE_final_report.docx`
 
 ## Manual evidence I collected (Proxmox host CPU graphs, phone test, etc.)
 - Proxmox host CPU graph for e3_tier2_tensor: `results/raw/host_cpu/e3_tier2_tensor_cpu.png` 
