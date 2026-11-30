@@ -341,9 +341,26 @@
 
 ### D9C
 - Done:
+  - Implemented controller-only authentication & route isolation (`dashboard/backend/auth.py`, `config.py`, `app.py`, `.env.example`, `requirements.txt`):
+    - In `viewer` mode (`DASHBOARD_MODE=viewer`), `/api/loadtest/*` routes are not registered (`404`), `/api/snapshot` omits `loadtest`, and the UI hides `#loadgenSection` completely (verified via unit test + `09_viewer_no_loadgen.png`).
+    - In `controller` mode, mutating endpoints (`/api/loadtest/{start,stop,upload-image,preview}`) enforce constant-time validation against `DASHBOARD_CONTROLLER_TOKEN` stored in untracked `dashboard/.env`.
+    - Enforced D4-grounded hard safety limits (`LOADGEN_MAX_RPS=250`, `LOADGEN_MAX_USERS=32`, `LOADGEN_MAX_DURATION_SEC=300`, confirmation modal threshold `LOADGEN_CONFIRM_RPS=80`, 1-active-test `asyncio.Lock`, and sustained `>20%` over `10s` error-rate auto-stop).
+  - Built the `asyncio` HTTP load generator engine (`dashboard/backend/loadgen/{__init__,patterns,payloads,runner,exporter}.py`):
+    - Supports both open-loop (paced RPS) and closed-loop (`N` users + configurable think time) drivers across 6 patterns (`constant`, `ramp`, `step`, `spike`, `sine`, `custom` waypoints).
+    - Pre-serializes all 60 `loadtest/payloads/*.jpg` images (balanced or single Scene-6 class) plus custom uploaded images for both `serving_default` (base64 JPEG) and `serving_tensor` (`160x160` RGB float32 `[0, 255]`), with keep-alive vs connection-per-request transport toggle.
+    - Tracks 100 ms asyncio event-loop lag & `psutil` generator CPU (`SATURATED` alert guard), per-pod TF Serving `request_count_ok` counter deltas since test start, and writes `"DEMO LOAD"`-labeled `summary.json`, `timeseries.csv`, and Matplotlib `summary.png` artifacts under `results/dashboard/runs/<run_id>/`.
+  - Added the offline-first Visual Load Tester UI (`dashboard/frontend/{index.html,css/dashboard.css,js/{loadgen,main}.js}`):
+    - Accessible semantic `<form>` with synchronized range/number controls, `:user-invalid` validation, interactive schedule preview `<canvas>` (click-to-edit in `custom` mode), native `<dialog>` confirmation modal at `>= 80 RPS`, emergency Stop button, synchronized `uPlot` time-series charts (`clusterSync` group) with `Start`/`Stop`/`Auto-Stop` markers & Ready Pods overlay, latency histogram, scatter plot, per-pod share delta bars, and live prediction strip with uncalibrated softmax score note.
+    - Verified `assert_offline_assets()` passes with 0 external CDN/URL references.
+  - Executed 11/11 automated unit & safety tests (`test_allocation_and_store.py` + `test_loadgen.py`), 3-level cross-validation against Locust (`results/dashboard/loadgen_validation.md` across `25 / 48 / 88 RPS` open-loop & `N=1, 4` closed-loop), and a live 100s `spike` (`15 -> 90 -> 15 RPS`) HPA test (`run_id=20261130_073603_09b6b7`, 6,373 reqs, 0 errors; scaled `1 -> 4` pods cleanly, recovering `p99` from `696 ms` during cold-start spike back to `109 ms`, restored cleanly to `1/1 v1`).
 - Commands run:
+  - `.venv\Scripts\python.exe -m pytest dashboard/backend/tests -v`
+  - `.venv\Scripts\python.exe dashboard/backend/tests/verify_ui_scenarios.py`
+  - Scratch validation harness (`validate_vs_locust.py`, `run_hpa_spike_demo.py`) against `http://10.13.130.137:30501` and `k8s/overlays/tier3-hpa/hpa.yaml`
 - Problems:
-- Next:
+  1. High-RPS `httpx` INFO logging initially flooded piped stdout during subprocess benchmark runs, blocking the Python event loop; fixed by silencing `httpx`/`httpcore` loggers below `WARNING` in `app.py`.
+  2. Visual inspection of live controller screenshots caught file-upload overlap with the keep-alive checkbox and title clipping on `summary.png`; fixed by stacking upload/checkbox fields cleanly and wrapping `suptitle` across two lines (`08_loadgen_hpa_full.png` verified clean).
+- Next: Phase D9D (Live Replay & Demo Mode).
 
 ### D9D
 - Done:

@@ -132,7 +132,221 @@
       </div>
       <div class="events-list" id="eventsContainer"></div>
     </section>
+
+    <!-- Phase D9C Controller-Only Visual Load Tester -->
+    <section class="panel loadgen-panel hidden" id="loadgenSection" aria-labelledby="loadgenHeading">
+      <div class="panel-header">
+        <div class="loadgen-title-row">
+          <h2 id="loadgenHeading">Visual Load Tester</h2>
+          <span class="pill demo-load-pill">DEMO LOAD</span>
+          <span class="pill" id="lgStatusBadge">IDLE</span>
+          <span class="pill" id="lgGenHealthBadge" title="Python asyncio generator event-loop lag and CPU">Gen Lag: -- ms | CPU: --%</span>
+        </div>
+        <div class="loadgen-export-bar">
+          <label for="lgRunSelect" class="sr-only">Saved DEMO LOAD runs</label>
+          <select id="lgRunSelect" class="lg-select small" aria-label="Saved load test runs">
+            <option value="">Recent runs...</option>
+          </select>
+          <button type="button" class="ctrl-btn small" id="lgExportJsonBtn" disabled>JSON</button>
+          <button type="button" class="ctrl-btn small" id="lgExportCsvBtn" disabled>CSV</button>
+          <button type="button" class="ctrl-btn small" id="lgExportPngBtn" disabled>PNG</button>
+        </div>
+      </div>
+
+      <form id="loadgenForm" class="loadgen-form" novalidate>
+        <fieldset class="lg-fieldset">
+          <legend>Controller Auth &amp; Loop</legend>
+          <div class="lg-field">
+            <label for="lgTokenInput">Controller Token</label>
+            <input type="password" id="lgTokenInput" autocomplete="off" placeholder="Paste DASHBOARD_CONTROLLER_TOKEN" required>
+            <span class="lg-hint" id="lgTargetHint">Target: --</span>
+          </div>
+          <div class="lg-field-row">
+            <div class="lg-field">
+              <label for="lgLoopMode">Loop Mode</label>
+              <select id="lgLoopMode" name="loop_mode">
+                <option value="open" selected>Open-Loop (Target RPS)</option>
+                <option value="closed">Closed-Loop (N Virtual Users)</option>
+              </select>
+            </div>
+            <div class="lg-field">
+              <label for="lgPattern">Traffic Pattern</label>
+              <select id="lgPattern" name="pattern">
+                <option value="constant">Constant</option>
+                <option value="ramp">Ramp</option>
+                <option value="step">Step</option>
+                <option value="spike" selected>Spike</option>
+                <option value="sine">Sine</option>
+                <option value="custom">Custom Waypoints</option>
+              </select>
+            </div>
+          </div>
+          <div class="lg-field-row">
+            <div class="lg-field">
+              <label for="lgDuration">Duration (s)</label>
+              <input type="number" id="lgDuration" min="5" max="300" step="1" value="45" required>
+            </div>
+            <div class="lg-field" id="lgThinkTimeWrap">
+              <label for="lgThinkTime">Think Time (ms)</label>
+              <input type="number" id="lgThinkTime" min="0" max="30000" step="50" value="0">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="lg-fieldset">
+          <legend>Intensity &amp; Schedule Preview</legend>
+          <div class="lg-field-row">
+            <div class="lg-field">
+              <label for="lgBaseLevel" id="lgBaseLabel">Base RPS</label>
+              <div class="lg-range-pair">
+                <input type="range" id="lgBaseRange" min="1" max="250" step="1" value="15" aria-label="Base level slider">
+                <input type="number" id="lgBaseLevel" min="1" max="250" step="1" value="15" required>
+              </div>
+            </div>
+            <div class="lg-field">
+              <label for="lgPeakLevel" id="lgPeakLabel">Peak / End Level</label>
+              <div class="lg-range-pair">
+                <input type="range" id="lgPeakRange" min="1" max="250" step="1" value="85" aria-label="Peak level slider">
+                <input type="number" id="lgPeakLevel" min="1" max="250" step="1" value="85" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg-field-row" id="lgPatternExtras">
+            <div class="lg-field" id="lgStepCountWrap">
+              <label for="lgStepCount">Steps</label>
+              <input type="number" id="lgStepCount" min="2" max="20" value="4">
+            </div>
+            <div class="lg-field" id="lgSpikeStartWrap">
+              <label for="lgSpikeStart">Spike Start (s)</label>
+              <input type="number" id="lgSpikeStart" min="0" max="295" value="10">
+            </div>
+            <div class="lg-field" id="lgSpikeDurWrap">
+              <label for="lgSpikeDur">Spike Len (s)</label>
+              <input type="number" id="lgSpikeDur" min="1" max="300" value="15">
+            </div>
+            <div class="lg-field" id="lgSinePeriodWrap">
+              <label for="lgSinePeriod">Period (s)</label>
+              <input type="number" id="lgSinePeriod" min="4" max="300" value="20">
+            </div>
+          </div>
+
+          <div class="lg-field hidden" id="lgCustomPointsWrap">
+            <label for="lgCustomPoints">Custom Waypoints (t:level pairs, or click preview canvas)</label>
+            <input type="text" id="lgCustomPoints" value="0:10, 15:90, 30:20, 45:10">
+          </div>
+
+          <canvas id="lgPreviewCanvas" class="lg-preview-canvas" width="360" height="82" aria-label="Traffic schedule preview"></canvas>
+          <span class="lg-hint" id="lgCapHint">Hard Safety Caps: --</span>
+        </fieldset>
+
+        <fieldset class="lg-fieldset">
+          <legend>Payload, Transport &amp; Controls</legend>
+          <div class="lg-field-row">
+            <div class="lg-field">
+              <label for="lgSignature">TensorFlow Signature</label>
+              <select id="lgSignature" name="signature">
+                <option value="serving_default" selected>serving_default (Base64 JPEG)</option>
+                <option value="serving_tensor">serving_tensor (160x160 Float32)</option>
+              </select>
+            </div>
+            <div class="lg-field">
+              <label for="lgClassFilter">Dataset Subset</label>
+              <select id="lgClassFilter" name="class_filter">
+                <option value="balanced" selected>Balanced (All 6 Classes)</option>
+                <option value="buildings">buildings</option>
+                <option value="forest">forest</option>
+                <option value="glacier">glacier</option>
+                <option value="mountain">mountain</option>
+                <option value="sea">sea</option>
+                <option value="street">street</option>
+                <option value="custom">Custom Uploaded Image</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="lg-field">
+            <label for="lgUploadInput">Upload Custom Image</label>
+            <div class="lg-upload-row">
+              <input type="file" id="lgUploadInput" accept="image/jpeg,image/png,image/webp">
+              <button type="button" class="ctrl-btn small" id="lgUploadBtn">Upload</button>
+            </div>
+          </div>
+          <div class="lg-field lg-checkbox-field">
+            <input type="checkbox" id="lgKeepAlive" checked>
+            <label for="lgKeepAlive">HTTP Keep-Alive Pool (uncheck = close per req)</label>
+          </div>
+
+          <div class="lg-action-row">
+            <button type="submit" class="ctrl-btn lg-start-btn" id="lgStartBtn">▶ Start Demo Load</button>
+            <button type="button" class="ctrl-btn lg-stop-btn" id="lgStopBtn" disabled>■ Emergency Stop</button>
+          </div>
+          <div class="lg-form-status" id="lgFormStatus" role="status" aria-live="polite"></div>
+        </fieldset>
+      </form>
+
+      <!-- Live Loadgen Summary KPIs -->
+      <div class="lg-kpi-strip" id="lgKpiStrip"></div>
+
+      <!-- Synchronized Time-Series Charts -->
+      <div class="charts-grid lg-charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">DEMO LOAD — Target vs Achieved RPS &amp; In-Flight</div>
+          <div class="chart-mount" id="chartLgRps"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">DEMO LOAD — Latency p50/p95/p99 (ms) &amp; Ready Pods</div>
+          <div class="chart-mount" id="chartLgLatency"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">DEMO LOAD — Errors by Category (/s)</div>
+          <div class="chart-mount" id="chartLgErrors"></div>
+        </div>
+      </div>
+
+      <!-- Live Histograms, Scatter, Predictions & Pod Share -->
+      <div class="lg-aux-grid">
+        <div class="chart-card">
+          <div class="chart-title">Latency Distribution Histogram (ms)</div>
+          <canvas id="lgLatHistCanvas" class="lg-aux-canvas" width="360" height="150"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Recent Request Scatter (Time vs Latency)</div>
+          <canvas id="lgScatterCanvas" class="lg-aux-canvas" width="360" height="150"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Per-Pod TF Serving Request Share Delta</div>
+          <div id="lgPodDeltas" class="lg-pod-deltas"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Live Predictions &amp; Confidence Histogram</div>
+          <div class="lg-soft-note">Note: Raw TensorFlow softmax scores — uncalibrated confidence, not statistical certainty.</div>
+          <div id="lgPredStrip" class="lg-pred-strip"></div>
+          <div class="lg-class-conf-row">
+            <div id="lgClassCounts" class="lg-class-counts"></div>
+            <canvas id="lgConfHistCanvas" class="lg-aux-canvas small" width="220" height="110"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- High-Load Confirmation Dialog -->
+  <dialog id="loadgenConfirmDialog" closedby="any" aria-labelledby="lgConfirmTitle">
+    <div class="dialog-header">
+      <h1 id="lgConfirmTitle" class="dialog-title">Confirm High-Rate DEMO LOAD Test</h1>
+      <form method="dialog">
+        <button type="submit" class="ctrl-btn small" aria-label="Cancel">✕ Cancel</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <p id="lgConfirmMessage" class="lg-confirm-msg"></p>
+      <div class="lg-confirm-actions">
+        <button type="button" class="ctrl-btn" id="lgConfirmCancelBtn">Cancel</button>
+        <button type="button" class="ctrl-btn lg-start-btn" id="lgConfirmProceedBtn" autofocus>Confirm &amp; Start</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Accessible Pod Tooltip -->
   <div id="podTooltip" class="pod-tooltip hidden" role="tooltip"></div>

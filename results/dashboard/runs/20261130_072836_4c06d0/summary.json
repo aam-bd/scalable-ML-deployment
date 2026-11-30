@@ -1,0 +1,845 @@
+{
+  "demo_label": "DEMO LOAD",
+  "run_id": "20261130_072836_4c06d0",
+  "status": "completed",
+  "abort_reason": null,
+  "started_at": "2026-11-30T07:28:36.591514+00:00",
+  "ended_at": "2026-11-30T07:29:06.596451+00:00",
+  "elapsed_sec": 30.0,
+  "config": {
+    "loop_mode": "open",
+    "pattern": "constant",
+    "duration_sec": 30,
+    "base_level": 25.0,
+    "peak_level": 25.0,
+    "step_count": 4,
+    "spike_start_sec": 10.0,
+    "spike_duration_sec": 5.0,
+    "sine_period_sec": 20.0,
+    "custom_points": [],
+    "think_time_ms": 0,
+    "signature": "serving_default",
+    "class_filter": "balanced",
+    "keep_alive": true,
+    "notes": "Validation open level=25"
+  },
+  "peak_target": 25.0,
+  "totals": {
+    "requests": 745,
+    "ok": 745,
+    "errors": 0,
+    "error_rate_pct": 0.0,
+    "avg_rps": 24.83
+  },
+  "latency_ms": {
+    "min": 9.97,
+    "p50": 11.72,
+    "p95": 17.41,
+    "p99": 19.57,
+    "mean": 12.49,
+    "max": 49.4
+  },
+  "error_breakdown": {
+    "http_4xx": 0,
+    "http_5xx": 0,
+    "timeout": 0,
+    "connect": 0,
+    "other": 0
+  },
+  "class_counts": {
+    "buildings": 118,
+    "forest": 97,
+    "glacier": 131,
+    "mountain": 140,
+    "sea": 138,
+    "street": 121
+  },
+  "latency_histogram": [
+    {
+      "bin": "0-10ms",
+      "count": 2
+    },
+    {
+      "bin": "10-25ms",
+      "count": 742
+    },
+    {
+      "bin": "25-50ms",
+      "count": 1
+    },
+    {
+      "bin": "50-100ms",
+      "count": 0
+    },
+    {
+      "bin": "100-250ms",
+      "count": 0
+    },
+    {
+      "bin": "250-500ms",
+      "count": 0
+    },
+    {
+      "bin": "500-1000ms",
+      "count": 0
+    },
+    {
+      "bin": ">1000ms",
+      "count": 0
+    }
+  ],
+  "confidence_histogram": [
+    {
+      "bin": "0.0-0.2",
+      "count": 0
+    },
+    {
+      "bin": "0.2-0.4",
+      "count": 0
+    },
+    {
+      "bin": "0.4-0.6",
+      "count": 45
+    },
+    {
+      "bin": "0.6-0.8",
+      "count": 62
+    },
+    {
+      "bin": "0.8-0.95",
+      "count": 97
+    },
+    {
+      "bin": "0.95-1.0",
+      "count": 541
+    }
+  ],
+  "generator_health": {
+    "latest_loop_lag_ms": 9.0,
+    "peak_loop_lag_ms": 25.0,
+    "latest_cpu_pct": 15.9,
+    "peak_cpu_pct": 29.0,
+    "saturated": false
+  },
+  "pod_deltas": [
+    {
+      "pod": "classifier-deployment-5c7b78d4c6-mtslf",
+      "node": "k3s-worker-2",
+      "state": "Ready",
+      "delta_requests": 4758,
+      "share_pct": 100.0
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1796023716.592,
+      "elapsed_sec": 0.0,
+      "type": "start",
+      "label": "Start"
+    },
+    {
+      "ts": 1796023746.596,
+      "elapsed_sec": 30.0,
+      "type": "end",
+      "label": "Completed"
+    }
+  ],
+  "timeseries": [
+    {
+      "elapsed_sec": 1,
+      "ts": 1796023717.766,
+      "ts_iso": "2026-11-30T07:28:37.765528+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 23,
+      "ok_count": 23,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 1,
+      "p50_ms": 11.39,
+      "p95_ms": 14.54,
+      "p99_ms": 15.38,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 29.0,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 2,
+      "ts": 1796023718.763,
+      "ts_iso": "2026-11-30T07:28:38.763073+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 1,
+      "p50_ms": 11.56,
+      "p95_ms": 17.4,
+      "p99_ms": 19.15,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 10.9,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 3,
+      "ts": 1796023719.779,
+      "ts_iso": "2026-11-30T07:28:39.779495+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 26,
+      "ok_count": 26,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.6,
+      "p95_ms": 16.23,
+      "p99_ms": 18.81,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 3.1,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 4,
+      "ts": 1796023720.779,
+      "ts_iso": "2026-11-30T07:28:40.779193+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 24,
+      "ok_count": 24,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 2,
+      "p50_ms": 11.79,
+      "p95_ms": 18.26,
+      "p99_ms": 22.24,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 4.7,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 5,
+      "ts": 1796023721.809,
+      "ts_iso": "2026-11-30T07:28:41.809167+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 27,
+      "ok_count": 27,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.91,
+      "p95_ms": 18.07,
+      "p99_ms": 21.63,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 7.7,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 6,
+      "ts": 1796023722.827,
+      "ts_iso": "2026-11-30T07:28:42.826805+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.82,
+      "p95_ms": 17.41,
+      "p99_ms": 21.02,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 10.6,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 7,
+      "ts": 1796023723.83,
+      "ts_iso": "2026-11-30T07:28:43.829990+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 1,
+      "p50_ms": 11.83,
+      "p95_ms": 17.37,
+      "p99_ms": 20.4,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 14.1,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 8,
+      "ts": 1796023724.852,
+      "ts_iso": "2026-11-30T07:28:44.851673+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 26,
+      "ok_count": 26,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.8,
+      "p95_ms": 17.48,
+      "p99_ms": 19.77,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 9.2,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 9,
+      "ts": 1796023725.85,
+      "ts_iso": "2026-11-30T07:28:45.850480+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.75,
+      "p95_ms": 17.46,
+      "p99_ms": 19.73,
+      "loop_lag_ms": 9.0,
+      "gen_cpu_pct": 12.5,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 10,
+      "ts": 1796023726.828,
+      "ts_iso": "2026-11-30T07:28:46.828375+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 24,
+      "ok_count": 24,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 1,
+      "p50_ms": 11.75,
+      "p95_ms": 17.37,
+      "p99_ms": 19.69,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 11.1,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 11,
+      "ts": 1796023727.829,
+      "ts_iso": "2026-11-30T07:28:47.828974+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 1,
+      "p50_ms": 11.85,
+      "p95_ms": 17.51,
+      "p99_ms": 20.28,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 10.9,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 12,
+      "ts": 1796023728.837,
+      "ts_iso": "2026-11-30T07:28:48.836813+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.97,
+      "p95_ms": 17.51,
+      "p99_ms": 21.5,
+      "loop_lag_ms": 9.0,
+      "gen_cpu_pct": 12.5,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 13,
+      "ts": 1796023729.831,
+      "ts_iso": "2026-11-30T07:28:49.831414+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 1,
+      "p50_ms": 12.06,
+      "p95_ms": 17.78,
+      "p99_ms": 22.32,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 10.9,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 14,
+      "ts": 1796023730.83,
+      "ts_iso": "2026-11-30T07:28:50.829916+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 12.04,
+      "p95_ms": 18.04,
+      "p99_ms": 20.36,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 10.9,
+      "ready_pods": 1,
+      "cluster_cpu_m": 60.08
+    },
+    {
+      "elapsed_sec": 15,
+      "ts": 1796023731.835,
+      "ts_iso": "2026-11-30T07:28:51.835096+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.99,
+      "p95_ms": 17.88,
+      "p99_ms": 20.38,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 7.8,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 16,
+      "ts": 1796023732.83,
+      "ts_iso": "2026-11-30T07:28:52.829599+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.97,
+      "p95_ms": 17.88,
+      "p99_ms": 20.38,
+      "loop_lag_ms": 9.0,
+      "gen_cpu_pct": 15.6,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 17,
+      "ts": 1796023733.837,
+      "ts_iso": "2026-11-30T07:28:53.836907+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.98,
+      "p95_ms": 17.88,
+      "p99_ms": 20.38,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 6.2,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 18,
+      "ts": 1796023734.83,
+      "ts_iso": "2026-11-30T07:28:54.829824+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.97,
+      "p95_ms": 17.88,
+      "p99_ms": 20.38,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 10.9,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 19,
+      "ts": 1796023735.835,
+      "ts_iso": "2026-11-30T07:28:55.835162+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 12.0,
+      "p95_ms": 17.91,
+      "p99_ms": 20.38,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 12.5,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 20,
+      "ts": 1796023736.829,
+      "ts_iso": "2026-11-30T07:28:56.829297+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.91,
+      "p95_ms": 17.91,
+      "p99_ms": 20.38,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 7.8,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 21,
+      "ts": 1796023737.84,
+      "ts_iso": "2026-11-30T07:28:57.839774+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.8,
+      "p95_ms": 17.62,
+      "p99_ms": 19.73,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 4.7,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 22,
+      "ts": 1796023738.832,
+      "ts_iso": "2026-11-30T07:28:58.832351+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.65,
+      "p95_ms": 17.32,
+      "p99_ms": 19.21,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 9.4,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 23,
+      "ts": 1796023739.835,
+      "ts_iso": "2026-11-30T07:28:59.834994+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.54,
+      "p95_ms": 17.13,
+      "p99_ms": 18.71,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 6.2,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 24,
+      "ts": 1796023740.838,
+      "ts_iso": "2026-11-30T07:29:00.837692+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.42,
+      "p95_ms": 16.46,
+      "p99_ms": 18.63,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 21.9,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 25,
+      "ts": 1796023741.834,
+      "ts_iso": "2026-11-30T07:29:01.834261+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.43,
+      "p95_ms": 16.34,
+      "p99_ms": 18.63,
+      "loop_lag_ms": 9.0,
+      "gen_cpu_pct": 10.9,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 26,
+      "ts": 1796023742.838,
+      "ts_iso": "2026-11-30T07:29:02.838146+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.41,
+      "p95_ms": 16.34,
+      "p99_ms": 18.63,
+      "loop_lag_ms": 25.0,
+      "gen_cpu_pct": 4.7,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 27,
+      "ts": 1796023743.851,
+      "ts_iso": "2026-11-30T07:29:03.851433+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 26,
+      "ok_count": 26,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.4,
+      "p95_ms": 16.33,
+      "p99_ms": 18.63,
+      "loop_lag_ms": 10.0,
+      "gen_cpu_pct": 4.6,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 28,
+      "ts": 1796023744.854,
+      "ts_iso": "2026-11-30T07:29:04.853770+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 25,
+      "ok_count": 25,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.38,
+      "p95_ms": 16.45,
+      "p99_ms": 18.63,
+      "loop_lag_ms": 9.0,
+      "gen_cpu_pct": 7.8,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    },
+    {
+      "elapsed_sec": 29,
+      "ts": 1796023745.829,
+      "ts_iso": "2026-11-30T07:29:05.829262+00:00",
+      "target_level": 25.0,
+      "achieved_rps": 24,
+      "ok_count": 24,
+      "err_count": 0,
+      "err_types": {
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "timeout": 0,
+        "connect": 0,
+        "other": 0
+      },
+      "inflight": 0,
+      "p50_ms": 11.44,
+      "p95_ms": 16.6,
+      "p99_ms": 18.76,
+      "loop_lag_ms": 9.0,
+      "gen_cpu_pct": 15.9,
+      "ready_pods": 1,
+      "cluster_cpu_m": 203.92
+    }
+  ]
+}

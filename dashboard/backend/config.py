@@ -29,6 +29,15 @@ class Settings:
     tf_serving_interval_sec: float
     probe_interval_sec: float
     enable_collectors: bool
+    dashboard_controller_token: str = ""
+    loadgen_max_rps: float = 250.0
+    loadgen_max_users: int = 32
+    loadgen_max_duration_sec: int = 300
+    loadgen_confirm_rps: float = 80.0
+    loadgen_error_stop_pct: float = 20.0
+    loadgen_error_stop_window_sec: float = 10.0
+    loadgen_runs_dir: str = ""
+    loadgen_payloads_dir: str = ""
 
     @staticmethod
     def from_env() -> "Settings":
@@ -46,9 +55,15 @@ class Settings:
             repo_root = os.path.abspath(os.path.join(_DASHBOARD_DIR, ".."))
             verify_ssl = verify_raw if os.path.isabs(verify_raw) else os.path.join(repo_root, verify_raw)
 
-        sqlite_raw = os.getenv("SQLITE_PATH", os.path.join(_DASHBOARD_DIR, "dashboard.db"))
         repo_root = os.path.abspath(os.path.join(_DASHBOARD_DIR, ".."))
+        sqlite_raw = os.getenv("SQLITE_PATH", os.path.join(_DASHBOARD_DIR, "dashboard.db"))
         sqlite_path = sqlite_raw if os.path.isabs(sqlite_raw) else os.path.join(repo_root, sqlite_raw)
+
+        runs_raw = os.getenv("LOADGEN_RUNS_DIR", os.path.join(repo_root, "results", "dashboard", "runs"))
+        runs_dir = runs_raw if os.path.isabs(runs_raw) else os.path.join(repo_root, runs_raw)
+
+        payloads_raw = os.getenv("LOADGEN_PAYLOADS_DIR", os.path.join(repo_root, "loadtest", "payloads"))
+        payloads_dir = payloads_raw if os.path.isabs(payloads_raw) else os.path.join(repo_root, payloads_raw)
 
         return Settings(
             mode=mode,
@@ -66,4 +81,13 @@ class Settings:
             tf_serving_interval_sec=float(os.getenv("TF_SERVING_POLL_INTERVAL_SEC", "5")),
             probe_interval_sec=float(os.getenv("SYNTHETIC_PROBE_INTERVAL_SEC", "1")),
             enable_collectors=os.getenv("ENABLE_COLLECTORS", "true").lower() in ("true", "1", "yes"),
+            dashboard_controller_token=os.getenv("DASHBOARD_CONTROLLER_TOKEN", "").strip(),
+            loadgen_max_rps=float(os.getenv("LOADGEN_MAX_RPS", "250")),
+            loadgen_max_users=int(os.getenv("LOADGEN_MAX_USERS", "32")),
+            loadgen_max_duration_sec=int(os.getenv("LOADGEN_MAX_DURATION_SEC", "300")),
+            loadgen_confirm_rps=float(os.getenv("LOADGEN_CONFIRM_RPS", "80")),
+            loadgen_error_stop_pct=float(os.getenv("LOADGEN_ERROR_STOP_PCT", "20")),
+            loadgen_error_stop_window_sec=float(os.getenv("LOADGEN_ERROR_STOP_WINDOW_SEC", "10")),
+            loadgen_runs_dir=runs_dir,
+            loadgen_payloads_dir=payloads_dir,
         )

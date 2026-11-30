@@ -10,6 +10,7 @@ import {
   renderWorkloadPanel,
 } from "./components.js";
 import { resizeAllCharts, updateAllCharts } from "./charts.js";
+import { renderLoadgen, resizeLoadgenCharts } from "./loadgen.js";
 
 function renderAll() {
   renderHeaderAndBanner();
@@ -19,6 +20,7 @@ function renderAll() {
   renderWorkloadPanel();
   updateAllCharts();
   renderEvents();
+  renderLoadgen();
 }
 
 function togglePresentationMode() {
@@ -28,7 +30,10 @@ function togglePresentationMode() {
   html.setAttribute("data-presentation", String(next));
   const btn = document.getElementById("presentationBtn");
   if (btn) btn.setAttribute("aria-pressed", String(next));
-  setTimeout(resizeAllCharts, 50);
+  setTimeout(() => {
+    resizeAllCharts();
+    resizeLoadgenCharts();
+  }, 50);
 }
 
 function togglePause() {
@@ -70,7 +75,11 @@ function setupControls() {
     if (e.key === "p" || e.key === "P") {
       e.preventDefault();
       togglePresentationMode();
-    } else if (e.key === " " && !document.getElementById("detailDialog")?.open) {
+    } else if (
+      e.key === " " &&
+      !document.getElementById("detailDialog")?.open &&
+      !document.getElementById("loadgenConfirmDialog")?.open
+    ) {
       e.preventDefault();
       togglePause();
     } else if (e.key === "Escape") {
@@ -94,7 +103,10 @@ function setupControls() {
   // Responsive chart resizing
   const chartsGrid = document.querySelector(".charts-grid");
   if (chartsGrid && typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(() => resizeAllCharts());
+    const ro = new ResizeObserver(() => {
+      resizeAllCharts();
+      resizeLoadgenCharts();
+    });
     ro.observe(chartsGrid);
   }
 }
