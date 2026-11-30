@@ -22,6 +22,33 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _compute_pod_state_badge(pod_obj: Dict[str, Any], ready: bool) -> str:
+    """Derives explicit UI state badge from Kubernetes pod lifecycle fields."""
+    meta = pod_obj.get("metadata", {})
+    if meta.get("deletionTimestamp"):
+        return "Terminating"
+    status = pod_obj.get("status", {})
+    phase = status.get("phase", "Unknown")
+    if phase == "Failed":
+        return "Failed"
+    for cs in (status.get("containerStatuses") or []):
+        waiting = (cs.get("state") or {}).get("waiting") or {}
+        reason = waiting.get("reason", "")
+        if reason in ("ContainerCreating", "PodInitializing"):
+            return "ContainerCreating"
+        if "Err" in reason or "BackOff" in reason:
+            return "Failed"
+    for cs in (status.get("initContainerStatuses") or []):
+        waiting = (cs.get("state") or {}).get("waiting") or {}
+        if waiting.get("reason") in ("ContainerCreating", "PodInitializing"):
+            return "ContainerCreating"
+    if phase == "Pending":
+        return "Pending"
+    if phase == "Running":
+        return "Ready" if ready else "Running"
+    return phase
+
+
 class SourceHealth:
     """Tracks freshness, expected/observed intervals, and disconnect state per source."""
 
@@ -494,6 +521,23 @@ class StateStore:
         rows = [(now, now_iso, "probe_up", "{}", 1.0 if up else 0.0, 1)]
         if latency_ms is not None:
             rows.append((now, now_iso, "probe_latency_ms", "{}", round(latency_ms, 2), 1))
+
+        # Record 1s replica count and node readiness samples for availability & step charts
+        with self._lock:
+            for d_name, d in self.deployments.items():
+                d_lbl = json.dumps({"deployment": d_name})
+                desired = float((d.get("spec") or {}).get("replicas", 0))
+                ready_r = float((d.get("status") or {}).get("readyReplicas", 0))
+                rows.append((now, now_iso, "deploy_desired_replicas", d_lbl, desired, 1))
+                rows.append((now, now_iso, "deploy_ready_replicas", d_lbl, ready_r, 1))
+            for n_name, n in self.nodes.items():
+                n_ready = 0.0
+                for cond in (n.get("status", {}).get("conditions") or []):
+                    if cond.get("type") == "Ready":
+                        n_ready = 1.0 if cond.get("status") == "True" else 0.0
+                        break
+                rows.append((now, now_iso, "node_ready", json.dumps({"node": n_name}), n_ready, 1))
+
         if self.history:
             self.history.insert_metrics(rows)
 
@@ -517,8 +561,10 @@ class StateStore:
 
                 c_statuses = status.get("containerStatuses", []) or []
                 ready = all(cs.get("ready", False) for cs in c_statuses) if c_statuses else False
+                state_badge = _compute_pod_state_badge(p, ready)
                 restarts = sum(cs.get("restartCount", 0) for cs in c_statuses)
                 images = [c.get("image", "") for c in (spec.get("containers", []) or [])]
+                image_tag = images[0].rsplit(":", 1)[-1] if images and ":" in images[0] else "latest"
 
                 pod_ip = status.get("podIP")
                 host_ip = status.get("hostIP")
@@ -531,6 +577,7 @@ class StateStore:
                     "namespace": meta.get("namespace", "default"),
                     "labels": meta.get("labels", {}),
                     "phase": status.get("phase", "Unknown"),
+                    "state_badge": state_badge,
                     "ready": ready,
                     "restarts": restarts,
                     "node_name": spec.get("nodeName"),
@@ -538,6 +585,7 @@ class StateStore:
                     "host_ip": host_ip,
                     "creation_timestamp": meta.get("creationTimestamp"),
                     "images": images,
+                    "image_tag": image_tag,
                     "requests_cpu_m": res["requests_cpu_m"],
                     "requests_mem_mib": res["requests_mem_mib"],
                     "limits_cpu_m": res["limits_cpu_m"],
@@ -557,6 +605,7 @@ class StateStore:
                 deployments_out.append({
                     "name": d_name,
                     "desired_replicas": spec.get("replicas", 0),
+                    "current_replicas": st.get("replicas", 0),
                     "ready_replicas": st.get("readyReplicas", 0),
                     "available_replicas": st.get("availableReplicas", 0),
                     "updated_replicas": st.get("updatedReplicas", 0),

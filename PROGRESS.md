@@ -319,9 +319,25 @@
 
 ### D9B
 - Done:
+  - Vendored `uPlot` v1.6.31 (`uPlot.iife.min.js`, `uPlot.min.css`) locally inside `dashboard/frontend/vendor/` with zero external CDN links, external fonts, or build steps (`assert_offline_assets` verified 0 external URLs).
+  - Extended `dashboard/backend/store.py`, `app.py`, and `dashboard/Dockerfile` to serve static UI files, track `deploy_desired_replicas`, `deploy_ready_replicas`, and `node_ready` series at 1s resolution, and classify deterministic pod lifecycle badges (`Ready`, `Running`, `ContainerCreating`, `Pending`, `Terminating`, `Failed`).
+  - Built the offline-first frontend UI (`dashboard/frontend/{index.html,css/dashboard.css,js/{state,charts,components,main}.js}`):
+    - **Header & Honesty Controls:** Cluster status, `CONTROLLER`/`VIEWER`/`REPLAY` mode badge, SSE connection state, source timestamps & resolutions with `stale`/`disconnected` alert banners, window selector (`5m`, `15m`, `1h`, `session`), Pause/Resume (`Space`), and Projector Presentation Mode (`P` key / `?presentation=1`, verified at `1280x720`).
+    - **Service & Node Availability Strips:** Discrete uptime blocks + percentage over selected window for synthetic NodePort probe and all 4 cluster nodes.
+    - **Nodes & Live Pod Map:** Stacked allocation bars (`Used | Requested | Allocatable`), pod tiles grouped by node with color + icon state badges, accessible hover/focus tooltips, appear animations, and a 45-second fading ghost trail for disappeared/rescheduled pods.
+    - **Workload, HPA & Rollout Panel:** Desired/Current/Ready/Updated counts, HPA CPU utilization vs target bar with min/max markers, last scaling event, and Old vs New ReplicaSet rollout progress.
+    - **6 Synchronized `uPlot` Charts & Linked Event Timeline:** Node CPU %, Node Memory %, Per-Pod CPU, Replica Step Chart with vertical event/rollout markers, Synthetic Probe Latency, and Per-Pod TF Serving RPS (`spanGaps: false`, zero interpolation/smoothing) synchronized with filterable Event Timeline rows.
+    - **Native `<dialog>` Resource Inspector:** Clicking any node or pod opens an accessible modal inspector showing full metadata and historical mini-chart.
+  - Verified all 5 recorded fixture scenarios + Presentation Mode (`1280x720`) via headless Chrome (`verify_ui_scenarios.py`), capturing screenshots in `results/dashboard/screenshots/01_normal.png` through `06_presentation_1280x720.png`.
+  - Confirmed live cluster UI updates during manifest-driven `1 -> 4 -> 1` scaling (`07_live_4replicas.png`) and `v1 -> v2 -> v1` rolling update, and verified 7/7 backend unit tests pass.
 - Commands run:
+  - `.venv\Scripts\python.exe -m pytest dashboard/backend/tests -v`
+  - `.venv\Scripts\python.exe -u dashboard/backend/tests/verify_ui_scenarios.py`
+  - Live scaling `kubectl apply -k k8s/overlays/tier2-static-4r` -> `kubectl set image ... :v2` -> `kubectl apply -k k8s/overlays/tier2-static` against running dashboard UI
 - Problems:
-- Next:
+  1. Headless Chrome `--screenshot` waited on open `EventSource('/api/stream')` persistent connections and profile locks; resolved by adding `?oneshot=1` SSE completion support for automated captures, graceful `stop_event` shutdown in `app.py`, and per-run `--user-data-dir`.
+  2. Visual inspection of `05_backend_disconnected.png` revealed skipped SQLite timestamps connected smoothly across outages; fixed `hydrateSeriesFromHistory` in `state.js` to inject explicit `null` gap markers whenever intervals exceed 10s so `spanGaps: false` draws genuine visible chart breaks.
+- Next: Phase D9C (Built-in visual load tester).
 
 ### D9C
 - Done:

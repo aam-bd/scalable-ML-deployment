@@ -8,6 +8,7 @@ COPY backend/requirements.txt ./dashboard/backend/requirements.txt
 RUN pip install --no-cache-dir -r ./dashboard/backend/requirements.txt
 
 COPY backend ./dashboard/backend
+COPY frontend ./dashboard/frontend
 
 RUN mkdir -p /app/data && chown -R appuser:appuser /app
 

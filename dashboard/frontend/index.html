@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-presentation="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>K3s ML Serving Live Dashboard</title>
+  <link rel="stylesheet" href="/vendor/uPlot.min.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header class="top-header" id="topHeader">
+    <div class="header-left">
+      <div class="brand">
+        <span class="status-dot" id="clusterStatusDot" aria-hidden="true"></span>
+        <h1 class="brand-title">K3s TF Serving Monitor</h1>
+      </div>
+      <span class="pill mode-pill" id="modeBadge">MODE: --</span>
+      <span class="pill conn-pill" id="sseBadge">SSE: connecting</span>
+      <span class="pill time-pill" id="lastUpdatedBadge" title="">Updated: --</span>
+    </div>
+
+    <div class="header-sources" id="sourceResolutions" aria-label="Telemetry source resolutions"></div>
+
+    <div class="header-controls">
+      <div class="btn-group" role="group" aria-label="Time window">
+        <button type="button" class="ctrl-btn active" data-window="5m">5m</button>
+        <button type="button" class="ctrl-btn" data-window="15m">15m</button>
+        <button type="button" class="ctrl-btn" data-window="1h">1h</button>
+        <button type="button" class="ctrl-btn" data-window="session">Session</button>
+      </div>
+      <button type="button" class="ctrl-btn" id="pauseBtn" aria-pressed="false" title="Space to toggle pause">⏸ Pause</button>
+      <button type="button" class="ctrl-btn" id="presentationBtn" aria-pressed="false" title="Press P for Presentation Mode">📽 Projector (P)</button>
+    </div>
+  </header>
+
+  <div class="alert-banner hidden" id="alertBanner" role="alert">
+    <span class="alert-icon" aria-hidden="true">⚠</span>
+    <span id="alertBannerText">Telemetry source issue detected.</span>
+  </div>
+
+  <main class="dashboard-grid">
+    <!-- Availability Strip -->
+    <section class="panel availability-panel" aria-labelledby="availHeading">
+      <div class="panel-header">
+        <h2 id="availHeading">Service &amp; Node Availability</h2>
+        <span class="sub-note" id="availWindowNote">Window: 5m</span>
+      </div>
+      <div class="availability-strips" id="availabilityStrips"></div>
+    </section>
+
+    <!-- Cluster Overview Row: Nodes (Left) + Pod Map & Workload (Right) -->
+    <section class="panel nodes-panel" aria-labelledby="nodesHeading">
+      <div class="panel-header">
+        <h2 id="nodesHeading">Nodes (Used / Requested / Allocatable)</h2>
+        <span class="sub-note" id="nodesMetricsRes">metrics-server: --</span>
+      </div>
+      <div class="nodes-list" id="nodesContainer"></div>
+    </section>
+
+    <div class="right-stack">
+      <section class="panel podmap-panel" aria-labelledby="podMapHeading">
+        <div class="panel-header">
+          <h2 id="podMapHeading">Live Pod Map &amp; Rescheduling Ghost Trail</h2>
+          <div class="legend-inline">
+            <span class="legend-chip state-Ready">✓ Ready</span>
+            <span class="legend-chip state-Running">▶ Running</span>
+            <span class="legend-chip state-ContainerCreating">⚙ Creating</span>
+            <span class="legend-chip state-Pending">⏳ Pending</span>
+            <span class="legend-chip state-Terminating">⏹ Term</span>
+            <span class="legend-chip state-Failed">✖ Fail</span>
+            <span class="legend-chip state-Ghost">◌ Ghost</span>
+          </div>
+        </div>
+        <div class="podmap-grid" id="podMapContainer"></div>
+      </section>
+
+      <section class="panel workload-panel" aria-labelledby="workloadHeading">
+        <div class="panel-header">
+          <h2 id="workloadHeading">Deployment, HPA &amp; Rollout Progress</h2>
+          <span class="sub-note" id="workloadImage">--</span>
+        </div>
+        <div class="workload-content" id="workloadContainer"></div>
+      </section>
+    </div>
+
+    <!-- Time-Series Charts -->
+    <section class="panel charts-panel" aria-labelledby="chartsHeading">
+      <div class="panel-header">
+        <h2 id="chartsHeading">Cluster &amp; Inference Telemetry (Uninterpolated Raw Samples)</h2>
+        <span class="sub-note" id="chartsCursorReadout">Hover charts to synchronize crosshairs</span>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Node CPU Utilization (% of Allocatable)</div>
+          <div class="chart-mount" id="chartNodeCpu"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Node Memory Utilization (% of Allocatable)</div>
+          <div class="chart-mount" id="chartNodeMem"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Per-Pod CPU Usage (millicores)</div>
+          <div class="chart-mount" id="chartPodCpu"></div>
+        </div>
+        <div class="chart-card chart-essential">
+          <div class="chart-title">Replica Count (Step) &amp; Scaling / Rollout Markers</div>
+          <div class="chart-mount" id="chartReplicas"></div>
+        </div>
+        <div class="chart-card chart-essential">
+          <div class="chart-title">Synthetic NodePort Probe Latency (ms)</div>
+          <div class="chart-mount" id="chartProbeLatency"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">TF Serving Request Share per Pod (RPS)</div>
+          <div class="chart-mount" id="chartPodRps"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Event Timeline -->
+    <section class="panel events-panel" aria-labelledby="eventsHeading">
+      <div class="panel-header">
+        <h2 id="eventsHeading">Cluster &amp; Probe Event Timeline</h2>
+        <div class="btn-group" id="eventFilters" role="group" aria-label="Event filters">
+          <button type="button" class="ctrl-btn small active" data-filter="all">All</button>
+          <button type="button" class="ctrl-btn small" data-filter="scaling">Scaling</button>
+          <button type="button" class="ctrl-btn small" data-filter="scheduling">Scheduling</button>
+          <button type="button" class="ctrl-btn small" data-filter="rollout">Rollout</button>
+          <button type="button" class="ctrl-btn small" data-filter="warning">Warnings</button>
+        </div>
+      </div>
+      <div class="events-list" id="eventsContainer"></div>
+    </section>
+  </main>
+
+  <!-- Accessible Pod Tooltip -->
+  <div id="podTooltip" class="pod-tooltip hidden" role="tooltip"></div>
+
+  <!-- Native Modal Dialog for Node / Pod Detail Inspector -->
+  <dialog id="detailDialog" closedby="any" aria-labelledby="detailDialogTitle">
+    <div class="dialog-header">
+      <h1 id="detailDialogTitle" class="dialog-title">Resource Inspector</h1>
+      <form method="dialog">
+        <button type="submit" class="ctrl-btn small" autofocus aria-label="Close inspector">✕ Close</button>
+      </form>
+    </div>
+    <div class="dialog-body" id="detailDialogBody"></div>
+  </dialog>
+
+  <script src="/vendor/uPlot.iife.min.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

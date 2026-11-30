@@ -16,7 +16,8 @@ from typing import Optional
 
 import psutil
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from dashboard.backend.config import Settings
 from dashboard.backend.store import SQLiteHistoryStore, StateStore, utc_now_iso
@@ -37,7 +38,10 @@ _WINDOW_SECONDS = {
     "1h": 3600,
     "6h": 21600,
     "24h": 86400,
+    "session": 86400,
 }
+
+_FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 
 _DEBUG_HTML = """<!DOCTYPE html>
 <html lang="en">
@@ -106,6 +110,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        app.state.stop_event = asyncio.Event()
         tasks = []
         if settings.enable_collectors:
             logger.info(f"Starting collectors in '{settings.mode}' mode targeting {settings.k8s_api_url}")
@@ -115,6 +120,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
             tasks.append(asyncio.create_task(run_synthetic_probe(settings, state_store)))
             tasks.append(asyncio.create_task(_maintenance_loop(history_store)))
         yield
+        app.state.stop_event.set()
         for t in tasks:
             t.cancel()
         if tasks:
@@ -135,7 +141,15 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     async def get_root():
+        index_path = os.path.join(_FRONTEND_DIR, "index.html")
+        if os.path.exists(index_path):
+            return FileResponse(index_path, media_type="text/html")
         return HTMLResponse(content=_DEBUG_HTML)
+
+    for sub in ("css", "js", "vendor"):
+        sub_dir = os.path.join(_FRONTEND_DIR, sub)
+        if os.path.isdir(sub_dir):
+            app.mount(f"/{sub}", StaticFiles(directory=sub_dir), name=f"static-{sub}")
 
     @app.get("/api/snapshot")
     async def get_snapshot():
@@ -169,13 +183,18 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
 
     @app.get("/api/stream")
     async def stream_snapshots(request: Request):
+        stop_ev: asyncio.Event = app.state.stop_event
         async def event_generator():
-            while True:
+            while not stop_ev.is_set():
                 if await request.is_disconnected():
                     break
                 payload = json.dumps(state_store.snapshot(mode=settings.mode))
                 yield f"data: {payload}\n\n"
-                await asyncio.sleep(1.0)
+                try:
+                    await asyncio.wait_for(stop_ev.wait(), timeout=1.0)
+                    break
+                except asyncio.TimeoutError:
+                    pass
 
         return StreamingResponse(
             event_generator(),
