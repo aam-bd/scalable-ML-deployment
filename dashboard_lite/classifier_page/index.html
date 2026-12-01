@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Scene Image Classifier — Visitor Demo</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      width: min(560px, 100%);
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 { font-size: 1.35rem; color: #38bdf8; }
+    .notice {
+      background: #1e293b;
+      border-left: 4px solid #f59e0b;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      color: #fde68a;
+    }
+    label { font-weight: 700; font-size: 0.9rem; display: block; margin-bottom: 6px; }
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 8px;
+      color: #cbd5e1;
+    }
+    button {
+      background: #10b981;
+      color: #042f2e;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .err { color: #fca5a5; background: rgba(239, 68, 68, 0.16); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
+    .result-box { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; }
+    .top-pred { font-size: 1.25rem; font-weight: 800; color: #6ee7b7; margin-bottom: 8px; }
+    .bar-row { display: grid; grid-template-columns: 88px 1fr 56px; gap: 8px; align-items: center; margin-bottom: 5px; font-size: 0.85rem; }
+    .track { height: 10px; background: #0f172a; border-radius: 5px; overflow: hidden; }
+    .fill { height: 100%; background: #38bdf8; }
+    .disclaimer { font-size: 0.78rem; color: #94a3b8; margin-top: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Scene Image Classifier</h1>
+    <div class="notice">
+      This demo logs your usage (anonymous ID, result, time). Images are not saved.
+    </div>
+
+    <form id="clsForm">
+      <label for="imgInput">Choose a JPEG or PNG photo (max 5 MB):</label>
+      <input type="file" id="imgInput" name="file" accept="image/jpeg,image/png" required>
+      <div style="margin-top:12px;">
+        <button type="submit" id="subBtn">Classify</button>
+      </div>
+    </form>
+
+    <div id="errBox" class="err hidden" role="alert"></div>
+
+    <section id="resBox" class="result-box hidden" aria-live="polite">
+      <div class="top-pred" id="topPred">--</div>
+      <div id="bars"></div>
+      <p class="disclaimer">Note: Confidence is a raw softmax score from TensorFlow Serving, not a calibrated probability.</p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("clsForm");
+    const errBox = document.getElementById("errBox");
+    const resBox = document.getElementById("resBox");
+    const barsEl = document.getElementById("bars");
+    const subBtn = document.getElementById("subBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.add("hidden");
+      resBox.classList.add("hidden");
+      const file = document.getElementById("imgInput").files[0];
+      if (!file) return;
+
+      const fd = new FormData();
+      fd.append("file", file);
+      subBtn.disabled = true;
+      subBtn.textContent = "Classifying...";
+      try {
+        const resp = await fetch("/classify", { method: "POST", body: fd });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          errBox.textContent = data.detail || `Request failed (HTTP ${resp.status})`;
+          errBox.classList.remove("hidden");
+          return;
+        }
+        document.getElementById("topPred").textContent =
+          `${data.predicted_class.toUpperCase()} — ${data.confidence_pct}% (${data.latency_ms} ms)`;
+        barsEl.textContent = "";
+        for (const [cls, pct] of Object.entries(data.scores || {})) {
+          const row = document.createElement("div");
+          row.className = "bar-row";
+          const lbl = document.createElement("span");
+          lbl.textContent = cls;
+          const tr = document.createElement("div");
+          tr.className = "track";
+          const fl = document.createElement("div");
+          fl.className = "fill";
+          fl.style.width = `${Math.min(100, pct)}%`;
+          tr.appendChild(fl);
+          const val = document.createElement("span");
+          val.textContent = `${pct}%`;
+          row.append(lbl, tr, val);
+          barsEl.appendChild(row);
+        }
+        resBox.classList.remove("hidden");
+      } catch (err) {
+        errBox.textContent = "Cannot reach classifier server.";
+        errBox.classList.remove("hidden");
+      } finally {
+        subBtn.disabled = false;
+        subBtn.textContent = "Classify";
+      }
+    });
+  </script>
+</body>
+</html>

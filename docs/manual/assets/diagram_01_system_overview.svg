@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="960" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="480" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">End-to-End Request Flow: From Photo Upload to Scene Prediction</text>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <!-- Box 1: User -->
+  <rect x="26" y="75" width="150" height="175" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="101" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">1. Visitor / Browser</text>
+  <text x="101" y="128" text-anchor="middle" font-size="12" fill="#334155">Phone or Laptop</text>
+  <text x="101" y="150" text-anchor="middle" font-size="11.5" fill="#475569">Picks JPEG / PNG</text>
+  <text x="101" y="168" text-anchor="middle" font-size="11.5" fill="#475569">(up to 5 MB)</text>
+  <rect x="44" y="190" width="114" height="42" rx="6" fill="#dbeafe"/>
+  <text x="101" y="209" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">Cloudflare URL or</text>
+  <text x="101" y="224" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">http://127.0.0.1:8091</text>
+
+  <line x1="178" y1="162" x2="212" y2="162" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Box 2: Gateway -->
+  <rect x="216" y="75" width="165" height="175" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <text x="298" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#155e75">2. Safety Gateway</text>
+  <text x="298" y="128" text-anchor="middle" font-size="12" fill="#334155">FastAPI (Python)</text>
+  <text x="298" y="150" text-anchor="middle" font-size="11.5" fill="#475569">Checks size &lt;= 5 MB</text>
+  <text x="298" y="168" text-anchor="middle" font-size="11.5" fill="#475569">Checks valid JPEG/PNG</text>
+  <text x="298" y="186" text-anchor="middle" font-size="11.5" fill="#475569">Limits bursts (30/min)</text>
+  <rect x="232" y="200" width="132" height="34" rx="6" fill="#cffafe"/>
+  <text x="298" y="221" text-anchor="middle" font-size="11" font-weight="600" fill="#0e7490">Base64 JSON POST</text>
+
+  <line x1="383" y1="162" x2="417" y2="162" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Box 3: Service -->
+  <rect x="421" y="75" width="165" height="175" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="503" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">3. Cluster Door</text>
+  <text x="503" y="128" text-anchor="middle" font-size="12" fill="#334155">K3s NodePort :30501</text>
+  <text x="503" y="150" text-anchor="middle" font-size="11.5" fill="#475569">10.13.130.137:30501</text>
+  <text x="503" y="170" text-anchor="middle" font-size="11.5" fill="#475569">classifier-service</text>
+  <rect x="437" y="192" width="132" height="42" rx="6" fill="#dcfce7"/>
+  <text x="503" y="210" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">Routes traffic only</text>
+  <text x="503" y="225" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">to READY Pods</text>
+
+  <line x1="588" y1="162" x2="622" y2="162" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Box 4: Pods -->
+  <rect x="626" y="75" width="170" height="175" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="711" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#854d0e">4. AI Model Pods</text>
+  <text x="711" y="126" text-anchor="middle" font-size="12" fill="#334155">TF Serving 2.18.0</text>
+  <text x="711" y="148" text-anchor="middle" font-size="11.5" fill="#475569">1 to 5 Replicas</text>
+  <text x="711" y="166" text-anchor="middle" font-size="11.5" fill="#475569">Resizes to 160x160</text>
+  <text x="711" y="184" text-anchor="middle" font-size="11.5" fill="#475569">Runs MobileNetV2</text>
+  <rect x="642" y="198" width="138" height="36" rx="6" fill="#fef08a"/>
+  <text x="711" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="#713f12">~9-30 ms prediction</text>
+
+  <line x1="798" y1="162" x2="826" y2="162" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Box 5: Answer -->
+  <rect x="830" y="75" width="110" height="175" rx="10" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+  <text x="885" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#6b21a8">5. Answer</text>
+  <text x="885" y="132" text-anchor="middle" font-size="11.5" fill="#334155">6 scene scores:</text>
+  <text x="885" y="152" text-anchor="middle" font-size="11" fill="#475569">buildings, forest,</text>
+  <text x="885" y="168" text-anchor="middle" font-size="11" fill="#475569">glacier, mountain,</text>
+  <text x="885" y="184" text-anchor="middle" font-size="11" fill="#475569">sea, street</text>
+  <rect x="842" y="200" width="86" height="34" rx="6" fill="#f3e8ff"/>
+  <text x="885" y="221" text-anchor="middle" font-size="11" font-weight="700" fill="#7e22ce">e.g. Forest 99%</text>
+
+  <text x="480" y="294" text-anchor="middle" font-size="12" fill="#475569">Note: Read-only dashboards (ports 8080 &amp; 8090) watch steps 3 and 4 from your laptop without slowing traffic.</text>
+</svg>

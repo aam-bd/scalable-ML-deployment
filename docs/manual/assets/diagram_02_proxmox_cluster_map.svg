@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="960" height="400" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="480" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Hardware &amp; Virtual Machine Map (1 Physical Server + 1 Laptop)</text>
+
+  <!-- Physical Proxmox Box -->
+  <rect x="24" y="54" width="656" height="320" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="44" y="80" font-size="14" font-weight="700" fill="#0f172a">Proxmox VE 8.x Host (10.13.130.18:8006) — AMD Ryzen 7 5700X (16 threads), 32 GB RAM</text>
+  <text x="44" y="100" font-size="12" fill="#475569">Allocated across 5 VMs: 13 vCPUs, 17 GB RAM (Swap OFF, Ballooning OFF) | Headroom: 3 threads, 15 GB RAM</text>
+
+  <!-- Control Plane VM 104 -->
+  <rect x="44" y="120" width="190" height="108" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="139" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">VM 104: k3s-server</text>
+  <text x="139" y="162" text-anchor="middle" font-size="11.5" fill="#451a03">IP: 10.13.130.137</text>
+  <text x="139" y="180" text-anchor="middle" font-size="11.5" fill="#451a03">2 vCPU | 3 GB RAM</text>
+  <text x="139" y="200" text-anchor="middle" font-size="11" fill="#78350f">Cluster Boss + Scheduler</text>
+  <text x="139" y="216" text-anchor="middle" font-size="11" fill="#78350f">K8s API (:6443) + NodePort (:30501)</text>
+
+  <!-- Ops VM 105 -->
+  <rect x="254" y="120" width="406" height="108" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="457" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">VM 105: ops (Support Server, NOT inside K3s)</text>
+  <text x="457" y="162" text-anchor="middle" font-size="11.5" fill="#0c4a6e">IP: 10.13.130.175 | 2 vCPU | 2 GB RAM</text>
+  <rect x="270" y="176" width="118" height="40" rx="6" fill="#bae6fd"/>
+  <text x="329" y="194" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">Docker Registry</text>
+  <text x="329" y="209" text-anchor="middle" font-size="10.5" fill="#0369a1">Port :5000 (Images)</text>
+  <rect x="400" y="176" width="118" height="40" rx="6" fill="#bae6fd"/>
+  <text x="459" y="194" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">Demo Gateway</text>
+  <text x="459" y="209" text-anchor="middle" font-size="10.5" fill="#0369a1">Port :8000 (Safe Web)</text>
+  <rect x="530" y="176" width="116" height="40" rx="6" fill="#bae6fd"/>
+  <text x="588" y="194" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">cloudflared</text>
+  <text x="588" y="209" text-anchor="middle" font-size="10.5" fill="#0369a1">Public Quick Tunnel</text>
+
+  <!-- Workers 101, 102, 103 -->
+  <rect x="44" y="246" width="194" height="110" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="141" y="269" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">VM 101: k3s-worker-1</text>
+  <text x="141" y="288" text-anchor="middle" font-size="11.5" fill="#14532d">IP: 10.13.130.179</text>
+  <text x="141" y="306" text-anchor="middle" font-size="11.5" fill="#14532d">3 vCPU | 4 GB RAM</text>
+  <text x="141" y="328" text-anchor="middle" font-size="11" fill="#15803d">Runs AI Classifier Pods</text>
+
+  <rect x="255" y="246" width="194" height="110" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="352" y="269" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">VM 102: k3s-worker-2</text>
+  <text x="352" y="288" text-anchor="middle" font-size="11.5" fill="#14532d">IP: 10.13.130.178</text>
+  <text x="352" y="306" text-anchor="middle" font-size="11.5" fill="#14532d">3 vCPU | 4 GB RAM</text>
+  <text x="352" y="328" text-anchor="middle" font-size="11" fill="#15803d">Runs AI Classifier Pods</text>
+
+  <rect x="466" y="246" width="194" height="110" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="563" y="269" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">VM 103: k3s-worker-3</text>
+  <text x="563" y="288" text-anchor="middle" font-size="11.5" fill="#14532d">IP: 10.13.130.177</text>
+  <text x="563" y="306" text-anchor="middle" font-size="11.5" fill="#14532d">3 vCPU | 4 GB RAM</text>
+  <text x="563" y="328" text-anchor="middle" font-size="11" fill="#15803d">Runs AI Classifier Pods</text>
+
+  <!-- Laptop -->
+  <rect x="700" y="54" width="236" height="320" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="818" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">Operator Laptop</text>
+  <text x="818" y="102" text-anchor="middle" font-size="12" fill="#4c1d95">Windows 11 | 10.13.130.140</text>
+  <rect x="718" y="122" width="200" height="58" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+  <text x="818" y="143" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Full Dashboard (:8080)</text>
+  <text x="818" y="162" text-anchor="middle" font-size="11" fill="#475569">Deep telemetry, LoadGen, Replay</text>
+  <rect x="718" y="192" width="200" height="58" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+  <text x="818" y="213" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Simple Live Dashboard (:8090)</text>
+  <text x="818" y="232" text-anchor="middle" font-size="11" fill="#475569">+ Visitor Classifier Page (:8091)</text>
+  <rect x="718" y="262" width="200" height="94" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+  <text x="818" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">CLI &amp; Load Tools</text>
+  <text x="818" y="304" text-anchor="middle" font-size="11" fill="#475569">kubectl (~/.kube/config-k3s)</text>
+  <text x="818" y="322" text-anchor="middle" font-size="11" fill="#475569">Locust Load Sweeps (D4/D5/D6)</text>
+  <text x="818" y="340" text-anchor="middle" font-size="11" fill="#475569">Chart &amp; Manual Generator</text>
+</svg>

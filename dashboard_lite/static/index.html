@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Simple Live Cluster Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page">
+    <!-- 1. Health Banner -->
+    <header class="health-banner yellow" id="healthBanner">
+      <div class="health-top">
+        <span class="health-pill" id="healthBadge">⏳ CONNECTING</span>
+        <span class="health-msg" id="healthMsg">Connecting to cluster...</span>
+      </div>
+      <span class="warn-chip hidden" id="sourcesWarn"></span>
+    </header>
+
+    <!-- 2. Five Summary Numbers -->
+    <section class="summary-row" aria-label="Cluster summary numbers">
+      <div class="kpi"><div class="kpi-label">Nodes up</div><div class="kpi-val" id="sumNodes">--</div></div>
+      <div class="kpi"><div class="kpi-label">Pods ready</div><div class="kpi-val" id="sumPods">--</div></div>
+      <div class="kpi"><div class="kpi-label">Requests/sec</div><div class="kpi-val" id="sumRps">--</div></div>
+      <div class="kpi"><div class="kpi-label">Response time</div><div class="kpi-val" id="sumResp">--</div></div>
+      <div class="kpi"><div class="kpi-label">Errors (1 min)</div><div class="kpi-val" id="sumErr">0</div></div>
+    </section>
+
+    <!-- 3. Nodes and Pods -->
+    <section class="panel" aria-labelledby="nodesTitle">
+      <div class="sec-head">
+        <h2 id="nodesTitle">NODES AND PODS</h2>
+        <span class="caption">Each pod is a running copy of the model. Green pulse = serving requests in the last 5 s.</span>
+      </div>
+      <div class="nodes-grid" id="nodesGrid"></div>
+    </section>
+
+    <!-- 4. Four Live Graphs (Last 10 Minutes) -->
+    <section class="panel" aria-labelledby="graphsTitle">
+      <div class="sec-head">
+        <h2 id="graphsTitle">GRAPHS (last 10 min)</h2>
+        <span class="caption">Live 2 s updates from the cluster; CPU updates about every 15 s (Kubernetes limit).</span>
+      </div>
+      <div class="graphs-grid">
+        <div class="graph-card">
+          <div class="graph-head"><strong>Requests/sec per pod</strong><span class="g-sub">Predictions answered/s</span></div>
+          <canvas id="gRps" width="440" height="118"></canvas>
+        </div>
+        <div class="graph-card">
+          <div class="graph-head"><strong>Response time (ms)</strong><span class="g-sub">Real Service round-trip</span></div>
+          <canvas id="gResp" width="440" height="118"></canvas>
+        </div>
+        <div class="graph-card">
+          <div class="graph-head"><strong>CPU % per pod</strong><span class="g-sub">Used vs requested (~15 s)</span></div>
+          <canvas id="gCpu" width="440" height="118"></canvas>
+        </div>
+        <div class="graph-card">
+          <div class="graph-head"><strong>Ready pods &amp; autoscaler</strong><span class="g-sub">Ready count vs target</span></div>
+          <canvas id="gPods" width="440" height="118"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Demo Load Controls -->
+    <section class="demo-bar" aria-label="Demo load controls">
+      <div class="demo-btns">
+        <strong>DEMO LOAD:</strong>
+        <button type="button" class="btn" data-preset="light">Light</button>
+        <button type="button" class="btn" data-preset="medium">Medium</button>
+        <button type="button" class="btn" data-preset="heavy">Heavy</button>
+        <button type="button" class="btn stop" id="stopLoadBtn" disabled>Stop</button>
+      </div>
+      <div class="demo-status" id="loadStatus">Idle — DEMO LOAD, not a benchmark (runs 60 s, auto-stops if &gt;20% fail)</div>
+    </section>
+
+    <!-- 6. Two Logs Side by Side -->
+    <section class="logs-grid" aria-label="Live logs">
+      <div class="panel log-panel">
+        <div class="sec-head">
+          <h2>SYSTEM LOG (newest first)</h2>
+          <span class="caption">Nodes, pods &amp; autoscaler in plain words</span>
+        </div>
+        <div class="log-list" id="sysLog"></div>
+      </div>
+
+      <div class="panel log-panel">
+        <div class="sec-head">
+          <h2>USER ACTIVITY (newest first)</h2>
+          <span class="counters" id="userCounters">Visitors: 0 &nbsp; Predictions: 0 &nbsp; Last: --</span>
+        </div>
+        <div class="log-list" id="userLog"></div>
+      </div>
+    </section>
+
+    <!-- 7. Footer -->
+    <footer class="foot">
+      <span>Classifier page for visitors: <strong id="clsLink">http://127.0.0.1:8091</strong></span>
+      <span>CPU updates about every 15 s (Kubernetes limit). History keeps last 10 min in memory.</span>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
